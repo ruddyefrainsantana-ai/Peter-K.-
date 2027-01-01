@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suufi Cannabis Inc. — 20-50 Harkins Rd (Directors Pool)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            emeraldBrand: '#10b981'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.25);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .tab-active {
+      border-bottom: 2px solid #10b981;
+      color: #10b981;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 overflow-x-hidden">
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 dark:bg-slate-950/90 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-500 font-extrabold text-sm shrink-0">
+          SC
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">Suufi Cannabis Inc. — 20-50 Harkins Rd (Directors Pool)</h1>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-medium">Burlington, NJ • 25k SF</span>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">Financial &amp; Engineering Simulator • Directors Pool Baseline</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- Deal Option Toggle -->
+        <div class="inline-flex rounded-xl p-1 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+          <button id="btnOptionA" type="button" onclick="setDealOption('A')" class="px-3 py-1.5 rounded-lg font-semibold bg-emerald-500 text-slate-950 transition">
+            Option A: Lease-to-Buy
+          </button>
+          <button id="btnOptionB" type="button" onclick="setDealOption('B')" class="px-3 py-1.5 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:text-emerald-500 transition">
+            Option B: Outright Purchase
+          </button>
+        </div>
+
+        <!-- IMP Envelope Upgrade Toggle -->
+        <label class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 cursor-pointer select-none">
+          <input id="impToggle" type="checkbox" onchange="recalculate()" class="accent-emerald-500 rounded w-3.5 h-3.5" />
+          <span class="font-medium">IMP Envelope <span class="text-emerald-500 font-semibold">(+$313,775)</span></span>
+        </label>
+
+        <!-- Theme Toggle -->
+        <button id="themeBtn" type="button" onclick="toggleTheme()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 transition text-xs font-medium" aria-label="Toggle dark or light theme">
+          <span id="themeIcon">☀️ Light</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 5 Navigation Tabs -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 flex gap-1 sm:gap-4 overflow-x-auto text-xs sm:text-sm border-t border-slate-200/70 dark:border-slate-800/70">
+      <button data-tab="overview" onclick="switchTab('overview')" class="tab-btn tab-active py-2.5 px-2 whitespace-nowrap">Overview &amp; Cap Table</button>
+      <button data-tab="buildout" onclick="switchTab('buildout')" class="tab-btn py-2.5 px-2 whitespace-nowrap text-slate-500 dark:text-slate-400 hover:text-emerald-500">Build-Out Cost Model</button>
+      <button data-tab="proforma" onclick="switchTab('proforma')" class="tab-btn py-2.5 px-2 whitespace-nowrap text-slate-500 dark:text-slate-400 hover:text-emerald-500">3-Yr Pro Forma &amp; Revenue</button>
+      <button data-tab="electrical" onclick="switchTab('electrical')" class="tab-btn py-2.5 px-2 whitespace-nowrap text-slate-500 dark:text-slate-400 hover:text-emerald-500">Electrical &amp; Canopy</button>
+      <button data-tab="envelope" onclick="switchTab('envelope')" class="tab-btn py-2.5 px-2 whitespace-nowrap text-slate-500 dark:text-slate-400 hover:text-emerald-500">Wall Envelope Comparison</button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- KPI Strip (6 Cards) -->
+    <section aria-label="Key Performance Indicators" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4">
+        <div class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Total Capital Raise</div>
+        <div id="kpiRaise" class="text-lg sm:text-xl font-extrabold tabular-nums mt-1 text-emerald-500">$4,842,783</div>
+        <div id="kpiRaiseSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Option A • 30.0% Partner</div>
+      </div>
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4">
+        <div class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Post-Money Valuation</div>
+        <div id="kpiValuation" class="text-lg sm:text-xl font-extrabold tabular-nums mt-1">$16,142,609</div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Founder 51% • Directors 19%</div>
+      </div>
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4">
+        <div class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Adjusted Build-Out</div>
+        <div id="kpiBuildOut" class="text-lg sm:text-xl font-extrabold tabular-nums mt-1">$4,842,783</div>
+        <div id="kpiBuildSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Ph1: $2,002,008</div>
+      </div>
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4">
+        <div class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Sim. Annual Output</div>
+        <div id="kpiOutput" class="text-lg sm:text-xl font-extrabold tabular-nums mt-1">14,000 lbs</div>
+        <div id="kpiOutputSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">1,000 × 4 turns × 3.5 lbs</div>
+      </div>
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4">
+        <div class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Sim. Revenue / Yr</div>
+        <div id="kpiRevenue" class="text-lg sm:text-xl font-extrabold tabular-nums mt-1 text-sky-500">$16,800,000</div>
+        <div id="kpiRevSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">@ $1,200/lb wholesale</div>
+      </div>
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4">
+        <div class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Ph1 Grid Util.</div>
+        <div class="text-lg sm:text-xl font-extrabold tabular-nums mt-1 text-amber-500">90.3%</div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">216.3 / 239.44 kW ceiling</div>
+      </div>
+    </section>
+
+    <!-- Interactive Sensitivity & Scenario Controls -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="text-sm font-bold flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          Interactive Sensitivity &amp; Scenario Controls
+        </h2>
+        <button type="button" onclick="resetSliders()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-500/20 hover:text-emerald-500 font-medium transition">
+          Reset to Year 3 Baseline
+        </button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div>
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-slate-500 dark:text-slate-400 font-medium">Active Lights</span>
+            <span id="valLights" class="font-bold tabular-nums text-emerald-500">1,000</span>
+          </div>
+          <input id="sliderLights" type="range" min="799" max="1000" step="1" value="1000" oninput="recalculate()" class="w-full" />
+          <div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>799</span><span>1,000</span></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-slate-500 dark:text-slate-400 font-medium">Turns / Year</span>
+            <span id="valTurns" class="font-bold tabular-nums text-emerald-500">4</span>
+          </div>
+          <input id="sliderTurns" type="range" min="2" max="5" step="0.5" value="4" oninput="recalculate()" class="w-full" />
+          <div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>2.0</span><span>5.0</span></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-slate-500 dark:text-slate-400 font-medium">Yield (lbs / light)</span>
+            <span id="valYield" class="font-bold tabular-nums text-emerald-500">3.5</span>
+          </div>
+          <input id="sliderYield" type="range" min="1.5" max="3.5" step="0.1" value="3.5" oninput="recalculate()" class="w-full" />
+          <div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>1.5</span><span>3.5</span></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-slate-500 dark:text-slate-400 font-medium">Wholesale Price ($/lb)</span>
+            <span id="valPrice" class="font-bold tabular-nums text-emerald-500">$1,200</span>
+          </div>
+          <input id="sliderPrice" type="range" min="800" max="1500" step="25" value="1200" oninput="recalculate()" class="w-full" />
+          <div class="flex justify-between text-[10px] text-slate-400 mt-1"><span>$800</span><span>$1,500</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: OVERVIEW & CAP TABLE -->
+    <section id="tab-overview" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Property Facts Card + Deal Comparison Table -->
+        <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-bold">Property Facts — 20-50 Harkins Road, Burlington, NJ</h3>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 font-medium">HC Zoning • NJ CRC TPI</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+              <div class="text-slate-400">Total Building Area</div>
+              <div class="font-semibold mt-0.5">26,818 +/- SF on 3.79 Acres</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+              <div class="text-slate-400">Warehouse / Office Split</div>
+              <div class="font-semibold mt-0.5">21,882 +/- SF Whse / 4,936 +/- SF Office (2 fl)</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+              <div class="text-slate-400">Clear Height &amp; Columns</div>
+              <div class="font-semibold mt-0.5">20.5' +/- Clear • 25' x 40' Spacing</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+              <div class="text-slate-400">Loading &amp; Access</div>
+              <div class="font-semibold mt-0.5">(3) 8'x8' Docks w/ Levelers • (1) 14'x14' Drive-In</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+              <div class="text-slate-400">Electrical Service</div>
+              <div class="font-semibold mt-0.5">480V &amp; 240V, 400A, 3-Phase (→ 2k–3k A)</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+              <div class="text-slate-400">Fire Protection &amp; Roof</div>
+              <div class="font-semibold mt-0.5">100% Wet Sprinkler • TPO Warranty 8/30/2031</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+              <div class="text-slate-400">Zoning &amp; 2025 Taxes</div>
+              <div class="font-semibold mt-0.5">HC (Highway Comm.) • $30,643 / yr (2025)</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+              <div class="text-slate-400">Real Estate Option</div>
+              <div class="font-semibold mt-0.5">Opt A: $3.5M (~$402.5k/yr cr.) | Opt B: Outright</div>
+            </div>
+          </div>
+
+          <!-- Deal Comparison Table -->
+          <div>
+            <h4 class="text-sm font-bold mb-2">Deal Structure Comparison (Option A vs. Option B)</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse tabular-nums">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                    <th class="py-2.5 pr-3">Term</th>
+                    <th class="py-2.5 px-3 text-right">Option A (Lease-to-Buy)</th>
+                    <th class="py-2.5 px-3 text-right">Option B (Outright)</th>
+                    <th class="py-2.5 pl-3 text-right">Delta</th>
+                  </tr>
+                </thead>
+                <tbody id="dealComparisonBody" class="divide-y divide-slate-200/60 dark:divide-slate-800/60"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cap Table SVG Donut Chart -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold">Post-Closing Cap Table</h3>
+            <p id="capTableSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Option A • Post-Money $16,142,609</p>
+          </div>
+          <div class="my-4 flex items-center justify-center">
+            <svg viewBox="0 0 220 220" class="w-48 h-48" role="img" aria-label="Post-closing cap table donut chart">
+              <circle cx="110" cy="110" r="76" fill="none" stroke="#10b981" stroke-width="28" stroke-dasharray="243.5 477.5" stroke-dashoffset="0" transform="rotate(-90 110 110)" />
+              <circle cx="110" cy="110" r="76" fill="none" stroke="#0ea5e9" stroke-width="28" stroke-dasharray="143.3 477.5" stroke-dashoffset="-243.5" transform="rotate(-90 110 110)" />
+              <circle cx="110" cy="110" r="76" fill="none" stroke="#f59e0b" stroke-width="28" stroke-dasharray="90.7 477.5" stroke-dashoffset="-386.8" transform="rotate(-90 110 110)" />
+              <text x="110" y="106" text-anchor="middle" class="fill-slate-400 text-[11px] font-semibold">EQUITY</text>
+              <text x="110" y="125" text-anchor="middle" class="fill-emerald-500 text-[16px] font-extrabold">100.0%</text>
+            </svg>
+          </div>
+          <div id="capLegend" class="space-y-3 text-xs tabular-nums"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BUILD-OUT COST MODEL -->
+    <section id="tab-buildout" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold">Build-Out Cost Model: Phase 1 (~10k SF) vs. Full Build (25k SF)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">11-line-item schedule • Toggling IMP Envelope adjusts Room Envelope by +$313,775</p>
+            </div>
+            <span id="buildOutBadge" class="text-xs px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-500 font-semibold tabular-nums">Full: $4,842,783</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                  <th class="py-2 pr-3">Category</th>
+                  <th class="py-2 px-2 text-right">Phase 1</th>
+                  <th class="py-2 px-2 text-right">Full Build</th>
+                  <th class="py-2 px-2 text-right">Phase 2 Rem.</th>
+                  <th class="py-2 pl-2 text-right">% Share</th>
+                </tr>
+              </thead>
+              <tbody id="costTableBody" class="divide-y divide-slate-200/60 dark:divide-slate-800/60 tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Herb's Supply Quote Breakdown Card -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+          <div>
+            <h3 class="text-base font-bold">Herb's Supply Quote Breakdown</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Quote SQ 020123BB01 • Incl. 6.625% NJ Tax</p>
+          </div>
+          <div class="space-y-2.5 text-xs tabular-nums">
+            <div class="flex justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60">
+              <span>96 NextG3N 2-Shelf 4'x26' Rolling Racks ($4,896.46 ea)</span>
+              <span class="font-semibold shrink-0">$470,060</span>
+            </div>
+            <div class="flex justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60">
+              <span>NextG3N Freight</span>
+              <span class="font-semibold shrink-0">$22,800</span>
+            </div>
+            <div class="flex justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60">
+              <span>136 Anden 710 PPD Dehumidifiers ($8,999.49 ea)</span>
+              <span class="font-semibold shrink-0">$1,223,931</span>
+            </div>
+            <div class="flex justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60">
+              <span>32 Schaefer Versa-Kool 20" Fans ($419.01 ea)</span>
+              <span class="font-semibold shrink-0">$13,408</span>
+            </div>
+            <div class="flex justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60">
+              <span>1 HyperLogic 19k GPD RO Skid</span>
+              <span class="font-semibold shrink-0">$64,783</span>
+            </div>
+            <div class="flex justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60">
+              <span>1 Netafim NetaFlex 3G Package</span>
+              <span class="font-semibold shrink-0">$69,047</span>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-slate-200 dark:border-slate-800 text-xs space-y-1.5 tabular-nums">
+            <div class="flex justify-between"><span class="text-slate-400">Reconciled Subtotal (Excl. tax)</span><span class="font-semibold">$1,864,029</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">NJ Sales Tax (6.625%)</span><span class="text-emerald-500 font-semibold">$123,492 → $1,987,521</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">MA Sales Tax Comparison (6.250%)</span><span>$116,502 → $1,980,531</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 3-YR PRO FORMA & REVENUE -->
+    <section id="tab-proforma" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+          <h3 class="text-base font-bold mb-1">3-Year Pro Forma Ramp &amp; Simulated Revenue</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Comparing Year 1 (3,000 lbs), Year 2 (8,000 lbs), Year 3 (14,000 lbs), and the Simulated Scenario at your selected wholesale price.</p>
+          <svg id="proformaChart" viewBox="0 0 640 260" class="w-full h-auto" role="img" aria-label="3-year pro forma revenue bar chart"></svg>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3">
+          <h3 class="text-base font-bold">3-Year Operational Ramp</h3>
+          <div class="space-y-3 text-xs tabular-nums">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+              <div class="flex justify-between font-bold"><span>Year 1 (Build-Out + First Harvests)</span><span class="text-slate-400">3,000 lbs</span></div>
+              <div class="text-slate-400 mt-1">1,000 lights • 2 turns • 1.5 lbs/light</div>
+              <div id="y1Rev" class="font-semibold text-emerald-500 mt-1">$3,600,000 @ $1,200/lb</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+              <div class="flex justify-between font-bold"><span>Year 2 (Full 25k SF Steady State)</span><span class="text-sky-500">8,000 lbs</span></div>
+              <div class="text-slate-400 mt-1">1,000 lights • 4 turns • 2.0 lbs/light</div>
+              <div id="y2Rev" class="font-semibold text-sky-500 mt-1">$9,600,000 @ $1,200/lb</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+              <div class="flex justify-between font-bold"><span>Year 3 (CI &amp; AI-Enabled Ops)</span><span class="text-emerald-500">14,000 lbs</span></div>
+              <div class="text-slate-400 mt-1">1,000 lights • 4 turns • 3.5 lbs/light</div>
+              <div id="y3Rev" class="font-semibold text-emerald-500 mt-1">$16,800,000 @ $1,200/lb</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wholesale Revenue Sensitivity Matrix -->
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+        <h3 class="text-base font-bold mb-3">Wholesale Revenue Sensitivity Matrix (4 Turns / Year)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse tabular-nums">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                <th class="py-2 pr-3">Canopy Basis / Yield</th>
+                <th class="py-2 px-3 text-right">Annual Output</th>
+                <th class="py-2 px-3 text-right">@ $800/lb</th>
+                <th class="py-2 px-3 text-right">@ $1,200/lb</th>
+                <th class="py-2 pl-3 text-right">@ $1,500/lb</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200/60 dark:divide-slate-800/60">
+              <tr><td class="py-2 pr-3">800-Light Rack Canopy (19,968 SF / 798.72 lights) • Low (1.5 lbs)</td><td class="py-2 px-3 text-right">4,792 lbs</td><td class="py-2 px-3 text-right">$3,833,856</td><td class="py-2 px-3 text-right">$5,750,784</td><td class="py-2 pl-3 text-right">$7,188,480</td></tr>
+              <tr><td class="py-2 pr-3">800-Light Rack Canopy (19,968 SF / 798.72 lights) • Base (2.0 lbs)</td><td class="py-2 px-3 text-right">6,390 lbs</td><td class="py-2 px-3 text-right">$5,111,808</td><td class="py-2 px-3 text-right">$7,667,712</td><td class="py-2 pl-3 text-right">$9,584,640</td></tr>
+              <tr><td class="py-2 pr-3">800-Light Rack Canopy (19,968 SF / 798.72 lights) • High (3.5 lbs)</td><td class="py-2 px-3 text-right">11,182 lbs</td><td class="py-2 px-3 text-right">$8,945,664</td><td class="py-2 px-3 text-right">$13,418,496</td><td class="py-2 pl-3 text-right">$16,773,120</td></tr>
+              <tr><td class="py-2 pr-3">1,000-Light Full Target • Low (1.5 lbs)</td><td class="py-2 px-3 text-right">6,000 lbs</td><td class="py-2 px-3 text-right">$4,800,000</td><td class="py-2 px-3 text-right">$7,200,000</td><td class="py-2 pl-3 text-right">$9,000,000</td></tr>
+              <tr><td class="py-2 pr-3">1,000-Light Full Target • Base (2.0 lbs)</td><td class="py-2 px-3 text-right">8,000 lbs</td><td class="py-2 px-3 text-right">$6,400,000</td><td class="py-2 px-3 text-right">$9,600,000</td><td class="py-2 pl-3 text-right">$12,000,000</td></tr>
+              <tr class="font-semibold text-emerald-500"><td class="py-2 pr-3">1,000-Light Full Target • High (3.5 lbs)</td><td class="py-2 px-3 text-right">14,000 lbs</td><td class="py-2 px-3 text-right">$11,200,000</td><td class="py-2 px-3 text-right">$16,800,000</td><td class="py-2 pl-3 text-right">$21,000,000</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ELECTRICAL & CANOPY -->
+    <section id="tab-electrical" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 tabular-nums">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+          <div class="text-xs text-slate-400">Existing Service (480V / 400A 3-Phase)</div>
+          <div class="text-2xl font-extrabold mt-1">239.44 kW</div>
+          <div class="text-xs text-slate-500 mt-1">332.55 kVA nominal • 80% NEC × 0.90 PF ceiling</div>
+        </div>
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+          <div class="text-xs text-slate-400">Phase 1 Connected Load</div>
+          <div class="text-2xl font-extrabold mt-1 text-amber-500">216.3 kW</div>
+          <div class="text-xs text-slate-500 mt-1">90.3% utilized • 23.14 kW headroom (9.7%)</div>
+        </div>
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+          <div class="text-xs text-slate-400">Full Build Power Deficit</div>
+          <div class="text-2xl font-extrabold mt-1 text-rose-500">-626.56 kW</div>
+          <div class="text-xs text-slate-500 mt-1">866 kW demand vs. 239.44 kW • $325k upgrade (2k–3k A)</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Phase 1 Electrical Load Breakdown Table -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5">
+          <h3 class="text-base font-bold mb-3">Phase 1 Electrical Load Breakdown</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse tabular-nums">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                  <th class="py-2 pr-3">Equipment / Subsystem</th>
+                  <th class="py-2 px-2 text-right">Qty × kW</th>
+                  <th class="py-2 px-2 text-right">Total kW</th>
+                  <th class="py-2 pl-2 text-right">% Ceiling</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200/60 dark:divide-slate-800/60">
+                <tr><td class="py-2 pr-3">LED Grow Lights</td><td class="py-2 px-2 text-right">180 × 0.72 kW</td><td class="py-2 px-2 text-right font-semibold">129.6 kW</td><td class="py-2 pl-2 text-right">54.1%</td></tr>
+                <tr><td class="py-2 pr-3">Dehumidifiers (Anden 710 PPD)</td><td class="py-2 px-2 text-right">16 × 2.2 kW</td><td class="py-2 px-2 text-right font-semibold">35.2 kW</td><td class="py-2 pl-2 text-right">14.7%</td></tr>
+                <tr><td class="py-2 pr-3">HVAC / DOAS Cooling</td><td class="py-2 px-2 text-right">1 × 36.0 kW</td><td class="py-2 px-2 text-right font-semibold">36.0 kW</td><td class="py-2 pl-2 text-right">15.0%</td></tr>
+                <tr><td class="py-2 pr-3">Fans, Pumps &amp; RO Skid</td><td class="py-2 px-2 text-right">1 × 10.0 kW</td><td class="py-2 px-2 text-right font-semibold">10.0 kW</td><td class="py-2 pl-2 text-right">4.2%</td></tr>
+                <tr><td class="py-2 pr-3">CO2, Controls &amp; Security</td><td class="py-2 px-2 text-right">1 × 5.5 kW</td><td class="py-2 px-2 text-right font-semibold">5.5 kW</td><td class="py-2 pl-2 text-right">2.3%</td></tr>
+                <tr class="font-bold bg-slate-50 dark:bg-slate-950/60">
+                  <td class="py-2.5 pr-3">Total Connected Load</td>
+                  <td class="py-2.5 px-2 text-right">—</td>
+                  <td class="py-2.5 px-2 text-right text-amber-500">216.3 kW</td>
+                  <td class="py-2.5 pl-2 text-right text-amber-500">90.3%</td>
+                </tr>
+                <tr class="font-semibold text-emerald-500">
+                  <td class="py-2 pr-3">Remaining Headroom</td>
+                  <td class="py-2 px-2 text-right">—</td>
+                  <td class="py-2 px-2 text-right">23.14 kW</td>
+                  <td class="py-2 pl-2 text-right">9.7%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Canopy Engineering Visual Bar Chart -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+          <div>
+            <h3 class="text-base font-bold">Canopy Engineering &amp; Power Load</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">8 Flower Rooms × 12 Racks = 96 double-tier racks × 208 SF/rack = 19,968 SF total canopy</p>
+          </div>
+          <svg viewBox="0 0 560 185" class="w-full h-auto" role="img" aria-label="Power load and canopy engineering bar chart">
+            <text x="6" y="34" class="fill-slate-400 text-[12px]">Ph1 Ceiling</text>
+            <rect x="135" y="18" width="110" height="24" rx="6" fill="#10b981" />
+            <text x="255" y="35" class="fill-emerald-500 text-[12px] font-bold">239.44 kW (480V/400A)</text>
+
+            <text x="6" y="78" class="fill-slate-400 text-[12px]">Ph1 Load</text>
+            <rect x="135" y="62" width="100" height="24" rx="6" fill="#f59e0b" />
+            <text x="245" y="79" class="fill-amber-500 text-[12px] font-bold">216.3 kW (90.3% Util.)</text>
+
+            <text x="6" y="122" class="fill-slate-400 text-[12px]">Full Build</text>
+            <rect x="135" y="106" width="398" height="24" rx="6" fill="#f43f5e" />
+            <text x="145" y="123" class="fill-white text-[12px] font-bold">866 kW Demand (-626.56 kW deficit)</text>
+
+            <text x="6" y="164" class="fill-slate-400 text-[11px]">Canopy Footprint: 96 Racks × 208 SF = 19,968 SF (8 Flower Rooms @ 12 Racks)</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: WALL ENVELOPE COMPARISON -->
+    <section id="tab-envelope" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-bold">Option 1: Plywood + PVC/FRP + Epoxy</h3>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 font-semibold">Baseline Budget</span>
+          </div>
+          <div class="text-3xl font-extrabold tabular-nums">$385,000 <span class="text-sm font-medium text-slate-400">($17.59/SF)</span></div>
+          <div class="space-y-2 text-xs pt-2 border-t border-slate-200 dark:border-slate-800">
+            <div class="flex justify-between"><span class="text-slate-400">Warehouse Area</span><span class="font-semibold">21,882 SF</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Thermal Insulation (R-Value)</span><span class="font-semibold">R-0 to R-2</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Washdown Durability</span><span class="font-semibold">Moderate Washdown Durability</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Mold / Moisture Risk</span><span class="font-semibold text-amber-500">Moderate Mold Risk</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Budget Status</span><span class="font-semibold">Included in Baseline ($4,842,783)</span></div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-emerald-500/40 p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-emerald-500">Option 2: Insulated Metal Panels (IMP)</h3>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 font-semibold">Optional Upgrade</span>
+          </div>
+          <div class="text-3xl font-extrabold tabular-nums">$698,775 <span class="text-sm font-medium text-slate-400">($31.93/SF)</span></div>
+          <div class="space-y-2 text-xs pt-2 border-t border-slate-200 dark:border-slate-800">
+            <div class="flex justify-between"><span class="text-slate-400">Warehouse Area</span><span class="font-semibold">21,882 SF</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Thermal Insulation (R-Value)</span><span class="font-semibold text-emerald-500">R-25 to R-35</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Washdown Durability</span><span class="font-semibold text-emerald-500">High Washdown Durability</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Mold / Moisture Risk</span><span class="font-semibold text-emerald-500">Superior Resistance</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Upgrade Delta</span><span class="font-semibold text-emerald-500">+$313,775 (+81.5% / +$14.34/SF)</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Build-Out Cost Model (11 line items, Phase 1 vs Full Build vs Phase 2 Remaining)
+    const COST_ITEMS = [
+      { name: "1. Herb's Supply Equipment Package (Quote SQ 020123BB01 w/ 6.625% NJ Tax)", ph1: 795008, full: 1987521, ph2: 1192512 },
+      { name: "2. Room Envelope (Framing, Plywood, PVC/FRP Liner, Doors & Epoxy Floor, 21,882 SF)", ph1: 185000, full: 385000, ph2: 200000, isEnvelope: true },
+      { name: "3. LED Grow Lights (~800 fixtures x $700 est.)", ph1: 224000, full: 560000, ph2: 336000 },
+      { name: "4. HVAC Cooling / DOAS (sensible load, excl. dehum)", ph1: 180000, full: 450000, ph2: 270000 },
+      { name: "5. CO2 Injection, Environmental Controls & Monitoring", ph1: 38000, full: 95000, ph2: 57000 },
+      { name: "6. Dry/Cure, Trim, Packaging & Vault Build-Out", ph1: 90000, full: 180000, ph2: 90000 },
+      { name: "7. Electrical Phase 1 & Sub-Panels (existing 480V/400A 3-Phase)", ph1: 145000, full: 145000, ph2: 0 },
+      { name: "8. Electrical Phase 2 Utility Upgrade (2,000A–3,000A 480V 3-Phase + Switchgear)", ph1: 0, full: 325000, ph2: 325000 },
+      { name: "9. Rough-In Plumbing, Floor Drains & Fire/Sprinkler Mods", ph1: 95000, full: 165000, ph2: 70000 },
+      { name: "10. NJ CRC Compliant Security, Cameras, Access Control & Fencing", ph1: 80000, full: 110000, ph2: 30000 },
+      { name: "11. A&E Drawings, Permitting, Commissioning & 10% Contingency", ph1: 170000, full: 440262, ph2: 270262 }
+    ];
+
+    const DEAL_OPTIONS = {
+      A: {
+        label: 'Option A: Lease-to-Buy',
+        raise: 4842783,
+        valuation: 16142609,
+        founder: 8232731,
+        partner: 4842783,
+        directors: 3067096,
+        rePurchase: 0
+      },
+      B: {
+        label: 'Option B: Outright Purchase',
+        raise: 8342783,
+        valuation: 27809276,
+        founder: 14182731,
+        partner: 8342783,
+        directors: 5283762,
+        rePurchase: 3500000
+      }
+    };
+
+    let currentOption = 'A';
+
+    function fmtUSD(n) {
+      return '$' + Math.round(n).toLocaleString('en-US');
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('themeIcon').textContent = isDark ? '☀️ Light' : '🌙 Dark';
+    }
+
+    function setDealOption(opt) {
+      currentOption = opt;
+      const btnA = document.getElementById('btnOptionA');
+      const btnB = document.getElementById('btnOptionB');
+      if (opt === 'A') {
+        btnA.className = 'px-3 py-1.5 rounded-lg font-semibold bg-emerald-500 text-slate-950 transition';
+        btnB.className = 'px-3 py-1.5 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:text-emerald-500 transition';
+      } else {
+        btnB.className = 'px-3 py-1.5 rounded-lg font-semibold bg-emerald-500 text-slate-950 transition';
+        btnA.className = 'px-3 py-1.5 rounded-lg font-medium text-slate-600 dark:text-slate-300 hover:text-emerald-500 transition';
+      }
+      recalculate();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach((el) => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'tab-btn tab-active py-2.5 px-2 whitespace-nowrap';
+        } else {
+          btn.className = 'tab-btn py-2.5 px-2 whitespace-nowrap text-slate-500 dark:text-slate-400 hover:text-emerald-500';
+        }
+      });
+    }
+
+    function resetSliders() {
+      document.getElementById('sliderLights').value = 1000;
+      document.getElementById('sliderTurns').value = 4;
+      document.getElementById('sliderYield').value = 3.5;
+      document.getElementById('sliderPrice').value = 1200;
+      recalculate();
+    }
+
+    function recalculate() {
+      const lights = Number(document.getElementById('sliderLights').value);
+      const turns = Number(document.getElementById('sliderTurns').value);
+      const yieldPerLight = Number(document.getElementById('sliderYield').value);
+      const price = Number(document.getElementById('sliderPrice').value);
+      const impEnabled = document.getElementById('impToggle').checked;
+      const impDelta = impEnabled ? 313775 : 0;
+
+      document.getElementById('valLights').textContent = lights.toLocaleString();
+      document.getElementById('valTurns').textContent = turns.toString();
+      document.getElementById('valYield').textContent = yieldPerLight.toFixed(1);
+      document.getElementById('valPrice').textContent = fmtUSD(price);
+
+      const deal = DEAL_OPTIONS[currentOption];
+      const baseBuildOut = 4842783 + impDelta;
+      const totalRaise = deal.raise + impDelta;
+      const postMoney = deal.valuation + impDelta;
+
+      const outputLbs = lights * turns * yieldPerLight;
+      const revenue = outputLbs * price;
+
+      // Update KPI Strip
+      document.getElementById('kpiRaise').textContent = fmtUSD(totalRaise);
+      document.getElementById('kpiRaiseSub').textContent = `${deal.label.split(':')[0]} • 30.0% Partner`;
+      document.getElementById('kpiValuation').textContent = fmtUSD(postMoney);
+      document.getElementById('kpiBuildOut').textContent = fmtUSD(baseBuildOut);
+      document.getElementById('kpiBuildSub').textContent = impEnabled ? 'Incl. IMP (+$313,775)' : 'Ph1: $2,002,008';
+      document.getElementById('kpiOutput').textContent = Math.round(outputLbs).toLocaleString() + ' lbs';
+      document.getElementById('kpiOutputSub').textContent = `${lights.toLocaleString()} × ${turns} turns × ${yieldPerLight.toFixed(1)}`;
+      document.getElementById('kpiRevenue').textContent = fmtUSD(revenue);
+      document.getElementById('kpiRevSub').textContent = `@ ${fmtUSD(price)}/lb wholesale`;
+
+      // Update Deal Comparison Table
+      const optABuild = 4842783 + impDelta;
+      const optARaise = DEAL_OPTIONS.A.raise + impDelta;
+      const optBRaise = DEAL_OPTIONS.B.raise + impDelta;
+      const optAVal = DEAL_OPTIONS.A.valuation + impDelta;
+      const optBVal = DEAL_OPTIONS.B.valuation + impDelta;
+      const scaleA = optAVal / DEAL_OPTIONS.A.valuation;
+      const scaleB = optBVal / DEAL_OPTIONS.B.valuation;
+
+      const compRows = [
+        { term: 'Build-Out Capital Requirement (25k SF)', a: optABuild, b: optABuild },
+        { term: 'Real Estate Purchase at Closing', a: 0, b: 3500000 },
+        { term: 'Total Capital Raise (30.0% Partner Equity)', a: optARaise, b: optBRaise, bold: true },
+        { term: 'Implied Post-Money Valuation', a: optAVal, b: optBVal, bold: true },
+        { term: 'Founder / Suufi (51.0%)', a: DEAL_OPTIONS.A.founder * scaleA, b: DEAL_OPTIONS.B.founder * scaleB },
+        { term: 'Capital Partner (30.0%)', a: DEAL_OPTIONS.A.partner * scaleA, b: DEAL_OPTIONS.B.partner * scaleB },
+        { term: 'Directors (19.0% Pool)', a: DEAL_OPTIONS.A.directors * scaleA, b: DEAL_OPTIONS.B.directors * scaleB }
+      ];
+      document.getElementById('dealComparisonBody').innerHTML = compRows.map(r => `
+        <tr class="${r.bold ? 'font-semibold' : ''}">
+          <td class="py-2 pr-3">${r.term}</td>
+          <td class="py-2 px-3 text-right ${r.bold ? 'text-emerald-500' : ''}">${fmtUSD(r.a)}</td>
+          <td class="py-2 px-3 text-right">${fmtUSD(r.b)}</td>
+          <td class="py-2 pl-3 text-right text-slate-400">${fmtUSD(r.b - r.a)}</td>
+        </tr>
+      `).join('');
+
+      // Update Cap Table Legend
+      document.getElementById('capTableSubtitle').textContent = `${deal.label} • Post-Money ${fmtUSD(postMoney)}`;
+      const scale = postMoney / deal.valuation;
+      document.getElementById('capLegend').innerHTML = `
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60">
+          <div class="flex justify-between font-semibold">
+            <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Founder / Suufi (51.0%)</span>
+            <span>${fmtUSD(deal.founder * scale)}</span>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-1">Majority operational &amp; strategic control</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60">
+          <div class="flex justify-between font-semibold">
+            <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>Capital Partner (30.0%)</span>
+            <span>${fmtUSD(deal.partner * scale)}</span>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-1">Passive preferred/common or debt-plus-equity (subject to NJ CRC TPI review)</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/60">
+          <div class="flex justify-between font-semibold">
+            <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Directors (19.0% Pool)</span>
+            <span>${fmtUSD(deal.directors * scale)}</span>
+          </div>
+          <div class="text-[11px] text-slate-400 mt-1">Non-Voting Profits Interest / Phantom Equity Pool, 4-year vesting, performance milestones, standard bad-leaver forfeiture</div>
+        </div>
+      `;
+
+      // Update Build-Out Cost Model Table
+      const ph1Total = COST_ITEMS.reduce((s, i) => s + i.ph1, 0);
+      const fullTotal = COST_ITEMS.reduce((s, i) => s + (i.isEnvelope ? i.full + impDelta : i.full), 0);
+      const ph2Total = COST_ITEMS.reduce((s, i) => s + (i.isEnvelope ? i.ph2 + impDelta : i.ph2), 0);
+      document.getElementById('buildOutBadge').textContent = `Full: ${fmtUSD(fullTotal)}`;
+
+      document.getElementById('costTableBody').innerHTML = COST_ITEMS.map((item) => {
+        const adjFull = item.isEnvelope ? item.full + impDelta : item.full;
+        const adjPh2 = item.isEnvelope ? item.ph2 + impDelta : item.ph2;
+        const share = ((adjFull / fullTotal) * 100).toFixed(1);
+        return `
+          <tr>
+            <td class="py-2 pr-3 font-medium">${item.name}${item.isEnvelope && impEnabled ? ' <span class="text-emerald-500 font-semibold">(IMP Upgrade)</span>' : ''}</td>
+            <td class="py-2 px-2 text-right text-slate-500">${fmtUSD(item.ph1)}</td>
+            <td class="py-2 px-2 text-right font-semibold">${fmtUSD(adjFull)}</td>
+            <td class="py-2 px-2 text-right text-slate-400">${fmtUSD(adjPh2)}</td>
+            <td class="py-2 pl-2 text-right text-emerald-500">${share}%</td>
+          </tr>
+        `;
+      }).join('') + `
+        <tr class="font-bold bg-slate-50 dark:bg-slate-950/60">
+          <td class="py-2.5 pr-3">Total Build-Out (Excl. RE)</td>
+          <td class="py-2.5 px-2 text-right">${fmtUSD(ph1Total)}</td>
+          <td class="py-2.5 px-2 text-right text-emerald-500">${fmtUSD(fullTotal)}</td>
+          <td class="py-2.5 px-2 text-right">${fmtUSD(ph2Total)}</td>
+          <td class="py-2.5 pl-2 text-right">100.0%</td>
+        </tr>
+        <tr class="text-slate-500 dark:text-slate-400">
+          <td class="py-2 pr-3">Real Estate Purchase (Option B only)</td>
+          <td class="py-2 px-2 text-right">$0</td>
+          <td class="py-2 px-2 text-right">$3,500,000</td>
+          <td class="py-2 px-2 text-right">—</td>
+          <td class="py-2 pl-2 text-right">—</td>
+        </tr>
+        <tr class="font-extrabold border-t border-slate-300 dark:border-slate-700">
+          <td class="py-2.5 pr-3">Total All-In (Option B)</td>
+          <td class="py-2.5 px-2 text-right">${fmtUSD(ph1Total)}</td>
+          <td class="py-2.5 px-2 text-right text-sky-500">${fmtUSD(fullTotal + 3500000)}</td>
+          <td class="py-2.5 px-2 text-right">${fmtUSD(ph2Total)}</td>
+          <td class="py-2.5 pl-2 text-right">—</td>
+        </tr>
+      `;
+
+      // Update Pro Forma Ramp
+      const y1 = 3000 * price;
+      const y2 = 8000 * price;
+      const y3 = 14000 * price;
+      document.getElementById('y1Rev').textContent = `${fmtUSD(y1)} @ ${fmtUSD(price)}/lb`;
+      document.getElementById('y2Rev').textContent = `${fmtUSD(y2)} @ ${fmtUSD(price)}/lb`;
+      document.getElementById('y3Rev').textContent = `${fmtUSD(y3)} @ ${fmtUSD(price)}/lb`;
+      renderProFormaChart(y1, y2, y3, revenue);
+    }
+
+    function renderProFormaChart(y1, y2, y3, simRev) {
+      const maxVal = Math.max(y1, y2, y3, simRev, 1);
+      const bars = [
+        { label: 'Year 1 (3k lbs)', val: y1, color: '#64748b' },
+        { label: 'Year 2 (8k lbs)', val: y2, color: '#0ea5e9' },
+        { label: 'Year 3 (14k lbs)', val: y3, color: '#10b981' },
+        { label: 'Simulated Scenario', val: simRev, color: '#f59e0b' }
+      ];
+      const svg = document.getElementById('proformaChart');
+      svg.innerHTML = bars.map((b, i) => {
+        const h = Math.max(12, Math.round((b.val / maxVal) * 175));
+        const x = 48 + i * 145;
+        const y = 205 - h;
+        return `
+          <rect x="${x}" y="${y}" width="92" height="${h}" rx="10" fill="${b.color}" />
+          <text x="${x + 46}" y="${y - 8}" text-anchor="middle" class="fill-slate-400 text-[11px] font-bold">${fmtUSD(b.val)}</text>
+          <text x="${x + 46}" y="228" text-anchor="middle" class="fill-slate-400 text-[11px]">${b.label}</text>
+        `;
+      }).join('');
+    }
+
+    // Initialize on load
+    recalculate();
+  </script>
+</body>
+</html>
