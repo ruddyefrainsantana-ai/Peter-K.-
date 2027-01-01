@@ -207,25 +207,46 @@
 
     <!-- TAB 1: OVERVIEW & CAP TABLE -->
     <section id="tab-overview" class="tab-panel space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- SVG Ownership Donut Chart -->
-        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between">
-          <div>
-            <h3 class="text-base font-bold">Ownership Breakdown</h3>
-            <p id="capSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Option A · Post-Money $16,142,609</p>
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- SVG Ownership Donut Chart -->
+    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between">
+      <div>
+        <h3 class="text-base font-bold">Ownership Breakdown</h3>
+        <p id="capSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Option A · Post-Money $16,142,609</p>
+      </div>
+      
+      <div class="my-4 flex items-center justify-center">
+        <svg viewBox="0 0 220 220" class="w-48 h-48" role="img" aria-label="Ownership donut chart: 51% Founder, 49% Director Pool">
+          <!-- 51.0% Founder -->
+          <circle cx="110" cy="110" r="76" fill="none" stroke="#10b981" stroke-width="28" stroke-dasharray="243.5 477.5" stroke-dashoffset="0" transform="rotate(-90 110 110)" />
+          <!-- 49.0% Director Pool -->
+          <circle cx="110" cy="110" r="76" fill="none" stroke="#0ea5e9" stroke-width="28" stroke-dasharray="234.0 477.5" stroke-dashoffset="-243.5" transform="rotate(-90 110 110)" />
+          
+          <text x="110" y="106" text-anchor="middle" class="fill-slate-400 text-[11px] font-semibold">FULLY DILUTED</text>
+          <text x="110" y="125" text-anchor="middle" class="fill-emerald-500 text-[16px] font-extrabold">100.0%</text>
+        </svg>
+      </div>
+      
+      <!-- Legend -->
+      <div id="capLegend" class="space-y-2.5 text-xs tabular-nums">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#10b981]"></span>
+            <span class="font-medium text-slate-700 dark:text-slate-300">Founder</span>
           </div>
-          <div class="my-4 flex items-center justify-center">
-          <svg viewBox="0 0 220 220" class="w-48 h-48" role="img" aria-label="Ownership donut chart">
-  <!-- 51.0% -->
-  <circle cx="110" cy="110" r="76" fill="none" stroke="#10b981" stroke-width="28" stroke-dasharray="243.5 477.5" stroke-dashoffset="0" transform="rotate(-90 110 110)" />
-  <!-- 49.0% -->
-  <circle cx="110" cy="110" r="76" fill="none" stroke="#0ea5e9" stroke-width="28" stroke-dasharray="234.0 477.5" stroke-dashoffset="-243.5" transform="rotate(-90 110 110)" />
-  <text x="110" y="106" text-anchor="middle" class="fill-slate-400 text-[11px] font-semibold">FULLY DILUTED</text>
-  <text x="110" y="125" text-anchor="middle" class="fill-emerald-500 text-[16px] font-extrabold">100.0%</text>
-</svg
-          </div>
-          <div id="capLegend" class="space-y-2.5 text-xs tabular-nums"></div>
+          <span class="font-bold text-slate-900 dark:text-white">51.0%</span>
         </div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#0ea5e9]"></span>
+            <span class="font-medium text-slate-700 dark:text-slate-300">Director Pool</span>
+          </div>
+          <span class="font-bold text-slate-900 dark:text-white">49.0%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
         <!-- 3-Column Deal Comparison Table -->
         <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-5">
