@@ -630,7 +630,7 @@
       const deal = DEAL_BASE[currentOption];
       const impAddActive = impOn ? deal.impAdd : 0;
       const totalRaise = deal.buildOut + deal.building + impAddActive;
-      const postMoney = totalRaise / 0.30;
+      const postMoney = totalRaise;
 
       const outputLbs = lights * turns * yieldPerLight;
       const revenue = outputLbs * price;
@@ -652,13 +652,10 @@
           <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Founder / Suufi (51.0%)</span>
           <span class="font-semibold">${fmtUSD(postMoney * 0.51)}</span>
         </div>
-        <div class="flex justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-950/60">
-          <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>Capital Partner (30.0%)</span>
-          <span class="font-semibold">${fmtUSD(postMoney * 0.30)}</span>
-        </div>
+        
         <div class="flex justify-between p-2 rounded-xl bg-slate-50 dark:bg-slate-950/60">
           <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Directors Pool (19.0%)</span>
-          <span class="font-semibold">${fmtUSD(postMoney * 0.19)}</span>
+          <span class="font-semibold">${fmtUSD(postMoney * 0.49)}</span>
         </div>
       `;
 
@@ -673,18 +670,17 @@
       const raiseA = DEAL_BASE.A.buildOut + DEAL_BASE.A.building + (impOn ? DEAL_BASE.A.impAdd : 0);
       const raiseB = DEAL_BASE.B.buildOut + DEAL_BASE.B.building + (impOn ? DEAL_BASE.B.impAdd : 0);
       const raiseC = DEAL_BASE.C.buildOut + DEAL_BASE.C.building + (impOn ? DEAL_BASE.C.impAdd : 0);
-      const valA = raiseA / 0.30;
-      const valB = raiseB / 0.30;
-      const valC = raiseC / 0.30;
+      const valA = raiseA;
+      const valB = raiseB;
+      const valC = raiseC;
 
       const compRows = [
         { label: 'Build-Out Budget', a: DEAL_BASE.A.buildOut + (impOn ? DEAL_BASE.A.impAdd : 0), b: DEAL_BASE.B.buildOut + (impOn ? DEAL_BASE.B.impAdd : 0), c: DEAL_BASE.C.buildOut + (impOn ? DEAL_BASE.C.impAdd : 0) },
         { label: 'Building Purchase at Closing', a: 0, b: 3500000, c: 3500000 },
-        { label: 'Total Capital Raise (30%)', a: raiseA, b: raiseB, c: raiseC, bold: true },
+        { label: 'Total Capital Raise', a: raiseA, b: raiseB, c: raiseC, bold: true },
         { label: 'Implied Post-Money Valuation', a: valA, b: valB, c: valC, bold: true },
         { label: 'Founder / Suufi (51.0%)', a: valA * 0.51, b: valB * 0.51, c: valC * 0.51 },
-        { label: 'Capital Partner (30.0%)', a: valA * 0.30, b: valB * 0.30, c: valC * 0.30 },
-        { label: 'Directors Pool (19.0%)', a: valA * 0.19, b: valB * 0.19, c: valC * 0.19 }
+        { label: 'Directors Pool (49.0%)', a: valA * 0.49, b: valB * 0.49, c: valC * 0.49 }
       ];
 
       document.getElementById('dealComparisonBody').innerHTML = compRows.map((r) => `
