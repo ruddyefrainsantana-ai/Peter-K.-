@@ -129,7 +129,8 @@
       <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4">
         <div class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">Implied Post-Money Valuation</div>
         <div id="kpiValuation" class="text-xl font-extrabold tabular-nums mt-1">$16,142,609.13</div>
-        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Raise ÷ 0.00 (Fully Diluted)</div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+        </div>
       </div>
 
       <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4">
@@ -638,7 +639,7 @@
       // Update Top Note & KPIs
       document.getElementById('activeOptionNote').textContent = deal.note;
       document.getElementById('kpiRaise').textContent = fmtUSD(totalRaise, 2);
-      document.getElementById('kpiRaiseSub').textContent = `${deal.short}${impOn ? ' + IMP' : ''} · 30.0% Partner`;
+      document.getElementById('kpiRaiseSub').textContent = `${deal.short}${impOn ? ' + IMP' : ''} · 00.0% Partner`;
       document.getElementById('kpiValuation').textContent = fmtUSD(postMoney, 2);
       document.getElementById('kpiOutput').textContent = Math.round(outputLbs).toLocaleString() + ' lbs';
       document.getElementById('kpiOutputSub').textContent = `${lights.toLocaleString()} × ${turns} turns × ${yieldPerLight.toFixed(1)} lbs`;
