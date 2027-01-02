@@ -1,784 +1,1307 @@
 <!DOCTYPE html>
-<html lang="en" class="light">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SUUFI Cannabis Co. — 20-50 Harkins Rd Financial Simulator</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <!-- Google Fonts: Inter & Playfair Display -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            serif: ['Playfair Display', 'serif'],
-          },
-          colors: {
-            forest: {
-              950: '#0E1912',
-              900: '#1B3022',
-              800: '#25402E',
-              700: '#32543D',
-            },
-            sage: {
-              600: '#3D5945',
-              500: '#4A6B53',
-              400: '#698C73',
-              100: '#E5ECE7',
-            },
-            brass: {
-              600: '#8F7040',
-              500: '#B08D57',
-              400: '#C9A875',
-              100: '#F5EFE6',
-            },
-            alabaster: '#F8F7F4',
-          }
-        }
-      }
-    }
-  </script>
-
-  <style>
-    /* Seamless Logo Blending */
-    .suufi-logo {
-      mix-blend-mode: multiply;
-      transition: filter 0.3s ease, mix-blend-mode 0.3s ease;
-    }
-    .dark .suufi-logo {
-      filter: invert(1);
-      mix-blend-mode: screen;
-    }
-
-    /* Custom Range Sliders */
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 6px;
-      border-radius: 9999px;
-      background: #D8E0DA;
-      outline: none;
-    }
-    .dark input[type="range"] {
-      background: #2C3F32;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #1B3022;
-      border: 2px solid #B08D57;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-      transition: transform 0.15s ease;
-    }
-    .dark input[type="range"]::-webkit-slider-thumb {
-      background: #B08D57;
-      border: 2px solid #F8F7F4;
-    }
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.12);
-    }
-
-    /* Subtle Transitions */
-    .card-hover {
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-    .card-hover:hover {
-      transform: translateY(-2px);
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suufi Business Simulator · 20-50 Harkins Road</title>
+<style>
+:root {
+  box-sizing: border-box;
+  --bg: #f0f4f9;
+  --card: #ffffff;
+  --tx: #0b1f3a;
+  --mut: #51657f;
+  --bd: #c5d4e8;
+  --ac: #1d4ed8;
+  --ac2: #2563eb;
+  --rd: #b91c1c;
+  --header: #1e3a8a;
+  --warn: #fef3c7;
+  --warnbd: #f59e0b;
+  --warntx: #92400e;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a1220;
+    --card: #0f1a2e;
+    --tx: #e8f0ff;
+    --mut: #8ba3c7;
+    --bd: #1e2f4a;
+    --ac: #60a5fa;
+    --ac2: #3b82f6;
+    --rd: #fca5a5;
+    --header: #0f172a;
+    --warn: #422006;
+    --warnbd: #d97706;
+    --warntx: #fde68a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a1220;
+  --card: #0f1a2e;
+  --tx: #e8f0ff;
+  --mut: #8ba3c7;
+  --bd: #1e2f4a;
+  --ac: #60a5fa;
+  --ac2: #3b82f6;
+  --rd: #fca5a5;
+  --header: #0f172a;
+  --warn: #422006;
+  --warnbd: #d97706;
+  --warntx: #fde68a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto;
+  background: var(--bg);
+  color: var(--tx);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  padding: 0 14px 20px;
+  max-width: 1180px;
+}
+.topbar {
+  background: var(--header);
+  color: #eff6ff;
+  margin: 0 -14px 12px;
+  padding: 10px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.topbar h1 { font-size: 18px; margin: 0; letter-spacing: -0.02em; font-weight: 800; }
+.topbar .sub { font-size: 12px; opacity: 0.85; margin: 1px 0 0; }
+.logo-svg { height: 32px; width: auto; display: block; color: #eff6ff; }
+.btn {
+  border: 1px solid rgba(255,255,255,0.25);
+  background: rgba(255,255,255,0.1);
+  color: #eff6ff;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.btn:hover { background: rgba(255,255,255,0.18); }
+.btn-primary {
+  background: #3b82f6;
+  border-color: #3b82f6;
+  color: #fff;
+  font-weight: 600;
+}
+h2 { font-size: 15px; margin: 14px 0 6px; }
+.sub, .note { color: var(--mut); font-size: 13px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+.tabs button {
+  border: 1px solid var(--bd);
+  background: var(--card);
+  color: var(--tx);
+  padding: 8px 13px;
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+.tabs button.on {
+  background: var(--ac);
+  color: #fff;
+  border-color: var(--ac);
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.k {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.k b { display: block; font-size: 17px; color: var(--ac); }
+.k span { font-size: 12px; color: var(--mut); }
+.ctl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+.ctl label {
+  font-size: 12.5px;
+  color: var(--mut);
+  display: block;
+}
+.ctl label b { color: var(--tx); float: right; }
+.ctl input[type=range] { width: 100%; }
+.ctl select {
+  width: 100%;
+  padding: 6px;
+  border-radius: 6px;
+  border: 1px solid var(--bd);
+  background: var(--bg);
+  color: var(--tx);
+  font: inherit;
+}
+svg { width: 100%; height: auto; display: block; }
+.rm { cursor: pointer; }
+.wrap { overflow-x: auto; }
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12.5px;
+  min-width: 520px;
+}
+th, td {
+  padding: 4px 7px;
+  border-bottom: 1px solid var(--bd);
+  text-align: left;
+  white-space: nowrap;
+}
+th { color: var(--mut); }
+.n { text-align: right; }
+tr.g td {
+  background: var(--bg);
+  font-weight: 700;
+  color: var(--ac);
+}
+tr.t td {
+  font-weight: 700;
+  border-top: 2px solid var(--ac);
+}
+.bad { color: var(--rd); font-weight: 700; }
+.leg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+  margin: 4px 0;
+}
+.leg i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+.hide { display: none; }
+ul { margin: 4px 0 4px 18px; padding: 0; }
+li { margin: 3px 0; }
+.capbar {
+  display: flex;
+  height: 12px;
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 8px 0 4px;
+  background: var(--bd);
+}
+.capbar div { height: 100%; }
+.info-box {
+  background: #eff6ff;
+  border: 1px solid #93c5fd;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  margin: 8px 0;
+  color: #1e3a8a;
+}
+:root[data-theme="dark"] .info-box,
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .info-box {
+    background: #0f172a;
+    border-color: #1e3a8a;
+    color: #93c5fd;
+  }
+}
+.warn-box {
+  background: var(--warn);
+  border: 1px solid var(--warnbd);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  margin: 8px 0;
+  color: var(--warntx);
+  display: none;
+}
+.warn-box.show { display: block; }
+.warn-box b { display: block; margin-bottom: 2px; }
+</style>
 </head>
-<body class="bg-alabaster text-forest-900 dark:bg-forest-950 dark:text-stone-100 min-h-screen font-sans transition-colors duration-300 antialiased">
-
-  <!-- Header -->
-  <header class="sticky top-0 z-30 bg-alabaster/95 dark:bg-forest-950/95 backdrop-blur-md border-b border-stone-200 dark:border-forest-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
-      <!-- Brand Logo & Title -->
-      <div class="flex items-center gap-4">
-        <div class="h-12 sm:h-14 flex items-center">
-          <img
-            src="GEM_PHOTO_C8C516C5-7E9E-4E07-8F72-2F920A6D504D_L0_001_9D4F6AE5-52E5-4108-A468-665CC9B3B103_CEA1DF78-6B6D-4539-9E2B-0D645FE51BD7.png"
-            alt="SUUFI Cannabis Co. Logo"
-            class="suufi-logo h-11 sm:h-13 w-auto object-contain select-none"
-            onerror="this.style.display='none'; document.getElementById('logo-fallback').classList.remove('hidden');"
-          />
-          <span id="logo-fallback" class="hidden font-serif text-2xl font-bold tracking-wider text-forest-900 dark:text-stone-100">SUUFI</span>
-        </div>
-        <div class="hidden sm:block h-8 w-px bg-stone-300 dark:bg-forest-700"></div>
-        <div class="hidden sm:block">
-          <h1 class="font-serif text-lg font-semibold leading-tight text-forest-900 dark:text-stone-100">20-50 Harkins Rd Financial Simulator</h1>
-          <p class="text-xs text-stone-500 dark:text-stone-400">Burlington, NJ • 25,000 SF Build-Out • Debt-Backed Structure</p>
-        </div>
-      </div>
-
-      <!-- Header Controls -->
-      <div class="flex items-center gap-3">
-        <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-sage-100 text-forest-900 dark:bg-forest-800 dark:text-brass-400 border border-sage-400/30">
-          <span class="w-2 h-2 rounded-full bg-sage-500"></span>
-          30% Partner Equity Removed
-        </span>
-        <button
-          id="themeToggle"
-          type="button"
-          class="p-2.5 rounded-xl bg-white dark:bg-forest-900 border border-stone-200 dark:border-forest-700 text-forest-900 dark:text-brass-400 hover:border-brass-500 transition-colors cursor-pointer"
-          title="Toggle Light / Dark Theme"
-          aria-label="Toggle Light / Dark Theme"
-        >
-          <!-- Sun Icon (shown in dark mode) -->
-          <svg id="sunIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
-          </svg>
-          <!-- Moon Icon (shown in light mode) -->
-          <svg id="moonIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/>
-          </svg>
-        </button>
-      </div>
+<body>
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:12px">
+    <svg class="logo-svg" viewBox="0 0 168 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="SUUFI">
+      <text x="0" y="24" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="900" letter-spacing="2.5" fill="currentColor">SUUFI</text>
+      <text x="2" y="34" font-family="system-ui, -apple-system, sans-serif" font-size="8" font-weight="700" letter-spacing="1.8" fill="currentColor">CANNABIS CO.</text>
+    </svg>
+    <div>
+      <h1>Suufi Business Simulator</h1>
+      <div class="sub">20-50 Harkins Road · License C000099 · 25,000 SF Canopy</div>
     </div>
-  </header>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn btn-primary" id="resetBtn" type="button">Reset Defaults</button>
+    <button class="btn" id="themeBtn" type="button">Dark</button>
+  </div>
+</div>
 
-  <!-- Main Dashboard Container -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+<div id="warnPanel" class="warn-box"></div>
 
-    <!-- Executive Notice Banner -->
-    <div class="rounded-2xl bg-forest-900 dark:bg-forest-900/90 text-stone-100 p-4 sm:p-5 border border-forest-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-      <div class="space-y-1">
-        <div class="flex items-center gap-2">
-          <span class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider rounded bg-brass-500 text-forest-950">Updated Structure</span>
-          <span class="text-sm font-medium text-brass-400">Red-Syndicate Finance, LLC (RSF) Senior Debt Facility</span>
-        </div>
-        <p class="text-xs sm:text-sm text-stone-300">
-          The prior <strong>30.0% Capital Partner equity offer has been removed</strong>. Founder / Suufi retains <strong>51.0%</strong> majority control, with <strong>49.0%</strong> held in a flexible Reserve Pool for Directors, growth, and future allocations.
-        </p>
-      </div>
-      <div class="flex items-center gap-4 shrink-0 text-right">
-        <div>
-          <p class="text-[11px] uppercase tracking-wider text-stone-400">Selected Scenario</p>
-          <p id="bannerOptionLabel" class="text-sm font-semibold text-brass-400">Option C — Phase 1 + Purchase</p>
-        </div>
-      </div>
-    </div>
+<div class="card">
+  <div class="ctl" id="ctl"></div>
+  <div class="tabs">
+    <button id="gt" class="on">Gated rollout (one stage every 2 months)</button>
+    <button id="ft">Fast-track (open month 4, one stage a month)</button>
+  </div>
+</div>
 
-    <!-- Top KPI Cards -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="rounded-2xl bg-white dark:bg-forest-900 p-5 border border-stone-200 dark:border-forest-800 shadow-sm">
-        <p class="text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">Capital Requirement</p>
-        <p id="kpiCapReq" class="mt-2 text-2xl sm:text-3xl font-serif font-semibold text-forest-900 dark:text-stone-100">$5,502,008</p>
-        <p id="kpiCapSub" class="mt-1 text-xs text-stone-500 dark:text-stone-400">Phase 1 ($2.00M) + Property ($3.50M)</p>
-      </div>
+<div class="grid" id="kpi"></div>
 
-      <div class="rounded-2xl bg-white dark:bg-forest-900 p-5 border border-stone-200 dark:border-forest-800 shadow-sm">
-        <p class="text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">RSF Facility Surplus / (Gap)</p>
-        <p id="kpiSurplus" class="mt-2 text-2xl sm:text-3xl font-serif font-semibold text-sage-600 dark:text-emerald-400">+$797,992</p>
-        <p id="kpiSurplusBadge" class="mt-1 inline-flex items-center text-xs font-medium px-2 py-0.5 rounded-full bg-sage-100 text-forest-900 dark:bg-emerald-950/60 dark:text-emerald-300">
-          Fully Funded by Debt Facility
-        </p>
-      </div>
+<div class="tabs" id="tabs"></div>
 
-      <div class="rounded-2xl bg-white dark:bg-forest-900 p-5 border border-stone-200 dark:border-forest-800 shadow-sm">
-        <p class="text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">Monthly IO Debt Service</p>
-        <p id="kpiMonthlyIO" class="mt-2 text-2xl sm:text-3xl font-serif font-semibold text-forest-900 dark:text-stone-100">$60,375</p>
-        <p id="kpiAnnualIO" class="mt-1 text-xs text-stone-500 dark:text-stone-400">$724,500 / yr • 36-mo IO @ 11.50%</p>
-      </div>
+<div id="v_plan" class="card">
+  <div class="leg" id="leg"></div>
+  <svg viewBox="-8 -8 177 172" id="plan"></svg>
+  <div id="info" class="note">Tap a room for details. Rooms light up in the order they are built.</div>
+</div>
 
-      <div class="rounded-2xl bg-white dark:bg-forest-900 p-5 border border-stone-200 dark:border-forest-800 shadow-sm">
-        <p class="text-xs font-medium uppercase tracking-wider text-stone-500 dark:text-stone-400">Yr 2 Revenue / IO Coverage</p>
-        <p id="kpiCoverage" class="mt-2 text-2xl sm:text-3xl font-serif font-semibold text-brass-600 dark:text-brass-400">13.3x</p>
-        <p id="kpiRevYr2" class="mt-1 text-xs text-stone-500 dark:text-stone-400">$9,600,000 gross revenue vs. IO</p>
-      </div>
-    </section>
+<div id="v_d3" class="card hide">
+  <div class="tabs">
+    <button data-v="o">Overview</button>
+    <button data-v="t">Top view</button>
+    <button data-v="r">Inside room 1</button>
+    <button id="pl">Play timeline</button>
+    <button id="reset3d">Reset view</button>
+  </div>
+  <canvas id="c3" style="width:100%;aspect-ratio:1.6;touch-action:none;border-radius:10px;background:linear-gradient(var(--bg),var(--card))"></canvas>
+  <label class="note">Month <b id="o3"></b>
+    <input type="range" id="i3m" min="1" max="60" value="1" style="width:100%">
+  </label>
+  <div id="i3" class="note"></div>
+  <div class="leg">
+    <span><i style="background:#93c5fd"></i>Growing in</span>
+    <span><i style="background:#1d4ed8"></i>Producing</span>
+    <span><i style="background:#facc15"></i>Lights on (2 tiers)</span>
+  </div>
+  <p class="note">Drag to rotate · scroll/pinch to zoom · use the month slider or Play to watch stages come online. Month 1 = January 2027. Each flower room has two yellow light layers (double stack).</p>
+</div>
 
-    <!-- Funding Options Selector (A, B, C) -->
-    <section class="space-y-3">
-      <div class="flex items-center justify-between">
-        <h2 class="font-serif text-xl font-semibold text-forest-900 dark:text-stone-100">Funding Options</h2>
-        <span class="text-xs text-stone-500 dark:text-stone-400">Click a scenario to update KPIs & charts</span>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="optionCards">
-        <!-- Option A -->
-        <button type="button" data-option="A" class="option-card card-hover text-left rounded-2xl p-5 border-2 bg-white dark:bg-forest-900 border-stone-200 dark:border-forest-800 cursor-pointer focus:outline-none">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-stone-100 dark:bg-forest-800 text-stone-600 dark:text-stone-300">Option A</span>
-            <span class="option-pill text-xs font-semibold text-sage-600 dark:text-emerald-400"></span>
-          </div>
-          <h3 class="font-serif text-lg font-semibold text-forest-900 dark:text-stone-100">Lease-to-Purchase (25k SF)</h3>
-          <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">Full 25,000 SF build-out with no upfront $3.5M property purchase.</p>
-          <div class="mt-4 pt-3 border-t border-stone-100 dark:border-forest-800 flex items-baseline justify-between">
-            <span class="text-xs text-stone-500 dark:text-stone-400">Total Required</span>
-            <span class="text-xl font-semibold text-forest-900 dark:text-stone-100">$4,842,783</span>
-          </div>
-        </button>
+<div id="v_site" class="card hide">
+  <svg viewBox="0 0 620 540" id="site"></svg>
+  <p class="note">Schematic, not to scale. Lot 5.01 (1.68 ac, building) and Lot 5.04 (1.79 ac, expansion land) per the survey.</p>
+</div>
 
-        <!-- Option B -->
-        <button type="button" data-option="B" class="option-card card-hover text-left rounded-2xl p-5 border-2 bg-white dark:bg-forest-900 border-stone-200 dark:border-forest-800 cursor-pointer focus:outline-none">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-stone-100 dark:bg-forest-800 text-stone-600 dark:text-stone-300">Option B</span>
-            <span class="option-pill text-xs font-semibold text-amber-600 dark:text-amber-400"></span>
-          </div>
-          <h3 class="font-serif text-lg font-semibold text-forest-900 dark:text-stone-100">All-In Outright Purchase</h3>
-          <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">Full 25k SF build-out ($4.84M) + outright property purchase ($3.50M).</p>
-          <div class="mt-4 pt-3 border-t border-stone-100 dark:border-forest-800 flex items-baseline justify-between">
-            <span class="text-xs text-stone-500 dark:text-stone-400">Total Required</span>
-            <span class="text-xl font-semibold text-forest-900 dark:text-stone-100">$8,342,783</span>
-          </div>
-        </button>
+<div id="v_bud" class="card hide">
+  <h2>Budget by phase</h2>
+  <div class="wrap"><table id="ph"></table></div>
+  <h2>Cost of one flower room (2,500 SF footprint · two tiers · 5,000 SF canopy)</h2>
+  <div class="wrap"><table id="rc"></table></div>
+  <h2>Construction, equipment & soft costs</h2>
+  <div class="wrap"><table id="bud"></table></div>
+  <h2>Sources and uses</h2>
+  <div class="wrap"><table id="su"></table></div>
+  <p class="note">High-performance full-spectrum LED fixtures sized for double-stack density. Soft costs include architecture, engineering, permitting, legal, valuation and project management.</p>
+</div>
 
-        <!-- Option C (Default) -->
-        <button type="button" data-option="C" class="option-card card-hover text-left rounded-2xl p-5 border-2 bg-white dark:bg-forest-900 border-brass-500 ring-2 ring-brass-500/20 cursor-pointer focus:outline-none">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-brass-500 text-forest-950">Option C • Recommended</span>
-            <span class="option-pill text-xs font-semibold text-sage-600 dark:text-emerald-400"></span>
-          </div>
-          <h3 class="font-serif text-lg font-semibold text-forest-900 dark:text-stone-100">Phase 1 + Property Purchase</h3>
-          <p class="mt-1 text-xs text-stone-500 dark:text-stone-400">~10k SF Phase 1 build-out ($2.00M) + property purchase ($3.50M).</p>
-          <div class="mt-4 pt-3 border-t border-stone-100 dark:border-forest-800 flex items-baseline justify-between">
-            <span class="text-xs text-stone-500 dark:text-stone-400">Total Required</span>
-            <span class="text-xl font-semibold text-forest-900 dark:text-stone-100">$5,502,008</span>
-          </div>
-        </button>
-      </div>
-    </section>
+<div id="v_mon" class="card hide">
+  <svg viewBox="0 0 380 175" id="chart"></svg>
+  <div class="leg">
+    <span><i style="background:#93c5fd"></i>Monthly revenue</span>
+    <span><i style="background:#1e3a8a"></i>Cash balance</span>
+    <span><i style="background:#0ea5e9"></i>Facility balance</span>
+  </div>
+  <p class="note">All figures in $ thousands. Revenue arrives 30 days after harvest.</p>
+  <div class="wrap"><table id="mon"></table></div>
+</div>
 
-    <!-- Controls Grid: RSF Debt Sliders & 49% Reserve Pool Allocator -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- RSF Senior Debt Controls -->
-      <div class="rounded-2xl bg-white dark:bg-forest-900 p-6 border border-stone-200 dark:border-forest-800 shadow-sm space-y-5">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="font-serif text-xl font-semibold text-forest-900 dark:text-stone-100">RSF Senior Debt Terms</h2>
-            <p class="text-xs text-stone-500 dark:text-stone-400">Red-Syndicate Finance, LLC • 36-Month Interest-Only</p>
-          </div>
-          <button id="resetDebtBtn" type="button" class="text-xs font-medium text-brass-600 dark:text-brass-400 hover:underline cursor-pointer">Reset Defaults</button>
-        </div>
+<div id="v_ann" class="card hide">
+  <h2>Annual summary</h2>
+  <div class="wrap"><table id="an"></table></div>
+  <h2>RSF Senior Debt Facility</h2>
+  <div class="info-box">
+    <b>Interest reserve</b> is money drawn from the facility at closing and held to pay interest during the construction and early operating period. 
+    It protects cash when revenue is still zero or low. Higher reserve = more facility capacity used early and slightly higher total interest; lower reserve = more risk of cash shortfall if draws are delayed.
+  </div>
+  <div class="wrap"><table id="ln"></table></div>
+  <h2>Sensitivity: Year 3 interest coverage</h2>
+  <div class="wrap"><table id="sn"></table></div>
+  <p class="note">Coverage below 1.0× means operating cash flow does not cover interest-only debt service.</p>
+</div>
 
-        <div class="space-y-4">
-          <div>
-            <div class="flex justify-between text-sm mb-1.5">
-              <label for="facilitySlider" class="font-medium text-stone-700 dark:text-stone-300">Facility Size</label>
-              <span id="facilityVal" class="font-semibold text-forest-900 dark:text-stone-100">$6,300,000</span>
-            </div>
-            <input id="facilitySlider" type="range" min="3500000" max="9000000" step="100000" value="6300000" class="w-full" />
-            <div class="flex justify-between text-[11px] text-stone-400 mt-1">
-              <span>$3.5M</span>
-              <span>Base: $6.3M</span>
-              <span>$9.0M</span>
-            </div>
-          </div>
+<div id="v_str" class="card hide">
+  <h2>Ownership</h2>
+  <div class="capbar">
+    <div style="width:51%;background:#0f172a"></div>
+    <div style="width:49%;background:#2563eb"></div>
+  </div>
+  <div style="display:flex;gap:16px;font-size:13px;margin-bottom:14px">
+    <div><b>51%</b> Founder / Suufi — majority control of voting and economic units</div>
+    <div><b>49%</b> Reserve & Directors Pool</div>
+  </div>
 
-          <div>
-            <div class="flex justify-between text-sm mb-1.5">
-              <label for="rateSlider" class="font-medium text-stone-700 dark:text-stone-300">Fixed Interest Rate</label>
-              <span id="rateVal" class="font-semibold text-forest-900 dark:text-stone-100">11.50%</span>
-            </div>
-            <input id="rateSlider" type="range" min="7.0" max="15.0" step="0.25" value="11.5" class="w-full" />
-          </div>
+  <h2>Operating philosophy</h2>
+  <ul>
+    <li><b>First principles.</b> Every process is reduced to physics, biology and cost. No inherited assumptions. If a step does not improve yield, potency, consistency or cost per pound it is removed.</li>
+    <li><b>One module, repeated.</b> Identical 2,500 SF footprint, two-tier rooms. Same racks, same lights, same recipe. Learning compounds; variation becomes visible and fixable.</li>
+    <li><b>AI-driven control.</b> Continuous environmental sensing, predictive models for VPD, irrigation and harvest timing, automated fertigation, and real-time yield forecasting. Human operators set targets; software closes the loop.</li>
+    <li><b>Rapid iteration.</b> Stage-gate discipline: each new room is funded only after the previous room has completed a full cycle at target yield and quality. Feedback is measured in days, not quarters.</li>
+    <li><b>Vertical density.</b> Double-stack canopy maximizes pounds per square foot of building footprint and of power service. Shared fertigation, RO and mechanical plant serve every room.</li>
+    <li><b>Own genetics, standardized recipe.</b> Single primary cultivar plus tightly controlled backups. Process capability (Cpk) targets drive pricing power.</li>
+    <li><b>Efficient post-harvest.</b> Integrated dry, cure, trim and packaging flow sized to the cultivation cadence. Minimal inventory, maximal turns.</li>
+  </ul>
 
-          <div>
-            <div class="flex justify-between text-sm mb-1.5">
-              <label for="feeSlider" class="font-medium text-stone-700 dark:text-stone-300">Origination Fee</label>
-              <span id="feeVal" class="font-semibold text-forest-900 dark:text-stone-100">1.85% ($116,550)</span>
-            </div>
-            <input id="feeSlider" type="range" min="0.5" max="4.0" step="0.05" value="1.85" class="w-full" />
-          </div>
-        </div>
+  <h2>Stage-gate roadmap</h2>
+  <div class="wrap"><table id="rm"></table></div>
+  <p class="note" id="rmn"></p>
 
-        <div class="grid grid-cols-3 gap-3 pt-2 border-t border-stone-100 dark:border-forest-800 text-center">
-          <div class="p-2.5 rounded-xl bg-alabaster dark:bg-forest-950/60">
-            <p class="text-[11px] text-stone-500 dark:text-stone-400">Net Proceeds</p>
-            <p id="debtNetProceeds" class="text-sm font-semibold text-forest-900 dark:text-stone-100">$6,183,450</p>
-          </div>
-          <div class="p-2.5 rounded-xl bg-alabaster dark:bg-forest-950/60">
-            <p class="text-[11px] text-stone-500 dark:text-stone-400">Monthly IO</p>
-            <p id="debtMonthlyBox" class="text-sm font-semibold text-forest-900 dark:text-stone-100">$60,375</p>
-          </div>
-          <div class="p-2.5 rounded-xl bg-alabaster dark:bg-forest-950/60">
-            <p class="text-[11px] text-stone-500 dark:text-stone-400">3-Yr Total IO</p>
-            <p id="debt3YrIO" class="text-sm font-semibold text-forest-900 dark:text-stone-100">$2,173,500</p>
-          </div>
-        </div>
-      </div>
+  <h2>KPIs and targets</h2>
+  <div class="wrap">
+    <table>
+      <tr><th>KPI</th><th>Target</th><th>Why it matters</th></tr>
+      <tr><td>Yield, lb per SF per cycle</td><td>≥ 0.07; room-to-room spread &lt; 5%</td><td>Primary revenue driver</td></tr>
+      <tr><td>Cycle time (clone to sale-ready)</td><td>≤ 70 days</td><td>Sets cycles per year</td></tr>
+      <tr><td>First-pass lab / QA success</td><td>≥ 98%</td><td>Failed batches destroy margin</td></tr>
+      <tr><td>Process capability (potency / terpenes)</td><td>Cpk ≥ 1.33</td><td>Supports consistent pricing</td></tr>
+      <tr><td>Environment in-spec hours</td><td>≥ 99%</td><td>Early warning before yield loss</td></tr>
+      <tr><td>All-in cash cost per lb</td><td>Declining each year</td><td>Margin protection</td></tr>
+      <tr><td>Energy, water, labor hours per lb</td><td>Tracked weekly; improved quarterly</td><td>Largest controllable costs</td></tr>
+      <tr><td>Stage gate</td><td>Prior stage hits yield &amp; quality for one full cycle</td><td>Capital discipline</td></tr>
+    </table>
+  </div>
+</div>
 
-      <!-- 49% Reserve Pool Sub-Allocator -->
-      <div class="rounded-2xl bg-white dark:bg-forest-900 p-6 border border-stone-200 dark:border-forest-800 shadow-sm space-y-5">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="font-serif text-xl font-semibold text-forest-900 dark:text-stone-100">Cap Table & 49.0% Reserve Pool</h2>
-            <p class="text-xs text-stone-500 dark:text-stone-400">Founder / Suufi locked at 51.0% majority control</p>
-          </div>
-          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-forest-900 text-brass-400 dark:bg-brass-500 dark:text-forest-950">Total: 100.0%</span>
-        </div>
+<p class="note">
+  Illustrative projections for discussion only. RSF terms from the December 30, 2026 preliminary soft quote. Property and site data from the NAI Mertz brochure and survey.
+</p>
 
-        <div class="p-3 rounded-xl bg-sage-100/70 dark:bg-forest-800/70 flex items-center justify-between">
-          <div class="flex items-center gap-2.5">
-            <span class="w-3 h-3 rounded-full bg-forest-900 dark:bg-brass-500"></span>
-            <span class="text-sm font-semibold text-forest-900 dark:text-stone-100">Founder / Suufi (Locked)</span>
-          </div>
-          <span class="text-sm font-bold text-forest-900 dark:text-brass-400">51.0%</span>
-        </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+var S = {
+  steps: 10,
+  eq: 0,
+  price: 1200,
+  yc: 0.07,
+  cyc: 5,
+  ero: 8,
+  C: 5,
+  dl: 2,
+  wall: 14.25,
+  cont: 10,
+  buf: 250000,
+  strat: "one",
+  own: "lto",
+  facility: 6300000,
+  rate: 11.50,
+  feePct: 1.85,
+  equipFinPct: 35,
+  intReserveMo: 6
+};
 
-        <div class="space-y-4">
-          <div>
-            <div class="flex justify-between text-sm mb-1.5">
-              <label for="directorsSlider" class="font-medium text-stone-700 dark:text-stone-300">Directors Pool</label>
-              <span id="directorsVal" class="font-semibold text-sage-600 dark:text-sage-400">19.0%</span>
-            </div>
-            <input id="directorsSlider" type="range" min="0" max="49" step="1" value="19" class="w-full" />
-          </div>
+var F = [
+  ["steps", "Stages built (2,500 SF canopy each)", 1, 10, 1],
+  ["eq", "Cash equity ($)", 0, 2500000, 50000],
+  ["price", "Wholesale $/lb (Year 1)", 800, 1800, 50],
+  ["yc", "Yield lb per SF per cycle", 0.04, 0.10, 0.005],
+  ["cyc", "Cycles per year", 4, 6, 0.5],
+  ["ero", "Annual price decline %", 0, 15, 1],
+  ["C", "Months to open stage 1", 3, 10, 1],
+  ["dl", "Months between stages", 1, 4, 1],
+  ["wall", "Wall system $/SF", 10, 22, 0.25],
+  ["cont", "Contingency %", 5, 20, 1],
+  ["buf", "Minimum cash buffer ($)", 50000, 500000, 25000],
+  ["facility", "RSF facility size ($)", 3500000, 7500000, 100000],
+  ["rate", "RSF fixed rate %", 9, 14, 0.25],
+  ["feePct", "Origination fee %", 0.5, 3, 0.05],
+  ["equipFinPct", "Equipment financed separately %", 0, 60, 5],
+  ["intReserveMo", "Interest reserve (months of IO)", 0, 12, 1]
+];
 
-          <div>
-            <div class="flex justify-between text-sm mb-1.5">
-              <label for="growthSlider" class="font-medium text-stone-700 dark:text-stone-300">Misc. Growth Needs</label>
-              <span id="growthVal" class="font-semibold text-brass-600 dark:text-brass-400">15.0%</span>
-            </div>
-            <input id="growthSlider" type="range" min="0" max="49" step="1" value="15" class="w-full" />
-          </div>
+var $ = function (i) { return document.getElementById(i); };
+var M = function (n) { return (n < 0 ? "-" : "") + "$" + Math.abs(Math.round(n)).toLocaleString(); };
+var K = function (n) { return Math.round(n / 1000).toLocaleString(); };
 
-          <div class="p-3 rounded-xl border border-dashed border-stone-300 dark:border-forest-700 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-stone-400 dark:bg-stone-500"></span>
-              <span class="text-sm font-medium text-stone-700 dark:text-stone-300">Unallocated Buffer</span>
-            </div>
-            <span id="bufferVal" class="text-sm font-semibold text-stone-700 dark:text-stone-200">15.0%</span>
-          </div>
-        </div>
-      </div>
-    </section>
+var D = {
+  C: ["Cultivation", "#1d4ed8"],
+  M: ["Manufacturing", "#1e40af"],
+  E: ["Employee", "#0369a1"],
+  N: ["Entry, support, utility", "#475569"],
+  X: ["Future room", "#93c5fd"]
+};
 
-    <!-- Charts Section -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- 1. Cap Table Donut -->
-      <div class="rounded-2xl bg-white dark:bg-forest-900 p-5 border border-stone-200 dark:border-forest-800 shadow-sm flex flex-col">
-        <h3 class="font-serif text-lg font-semibold text-forest-900 dark:text-stone-100">Cap Table Breakdown</h3>
-        <p class="text-xs text-stone-500 dark:text-stone-400 mb-4">51% Founder vs. 49% Reserve Pool</p>
-        <div class="relative flex-1 min-h-[240px]">
-          <canvas id="capTableChart"></canvas>
-        </div>
-      </div>
+var G = [
+  ["Veg", "C", 0, 86, 22, 28],
+  ["Mother / clone", "C", 22, 86, 18, 28],
+  ["Dry", "M", 40, 86, 22, 28],
+  ["Cure", "M", 62, 86, 16, 28],
+  ["Trim / process", "M", 78, 86, 26, 28],
+  ["Extraction", "M", 104, 86, 18, 17],
+  ["Refining", "M", 104, 103, 18, 11],
+  ["Production & packaging", "M", 122, 86, 39, 28],
+  ["Lobby", "N", 0, 120, 14, 31],
+  ["Security", "N", 14, 120, 10, 31],
+  ["Man-trap / air shower", "N", 24, 120, 10, 31],
+  ["Lockers", "E", 34, 120, 14, 31],
+  ["Restrooms", "E", 48, 120, 10, 31],
+  ["Break", "E", 58, 120, 12, 31],
+  ["Office", "E", 70, 120, 10, 31],
+  ["Fertigation & water", "N", 80, 120, 18, 31],
+  ["Vault", "M", 98, 120, 15, 10],
+  ["Finished vault", "M", 98, 130, 15, 11],
+  ["Quarantine vault", "M", 98, 141, 15, 10],
+  ["Waste", "N", 113, 120, 12, 31],
+  ["Receiving & shipping", "N", 125, 120, 36, 31],
+  ["Cultivation corridor", "C", 0, 78, 161, 8, 1],
+  ["Production corridor", "M", 0, 114, 161, 6, 1]
+];
 
-      <!-- 2. Funding Coverage Comparison -->
-      <div class="rounded-2xl bg-white dark:bg-forest-900 p-5 border border-stone-200 dark:border-forest-800 shadow-sm flex flex-col">
-        <h3 class="font-serif text-lg font-semibold text-forest-900 dark:text-stone-100">Funding vs. RSF Facility</h3>
-        <p class="text-xs text-stone-500 dark:text-stone-400 mb-4">Option A, B & C against debt line</p>
-        <div class="relative flex-1 min-h-[240px]">
-          <canvas id="fundingChart"></canvas>
-        </div>
-      </div>
+function model(P, Lfix) {
+  var Rm = P.steps,
+      one = P.strat === "one",
+      buy = P.own === "buy",
+      yf = one ? 1 : 0.92,
+      lf = one ? 0.9 : 1,
+      cf = one ? 1.08 : 1,
+      act = 5000,
+      fte = 4000,
+      C = P.C,
+      dl = P.dl;
 
-      <!-- 3. 3-Year Revenue vs. Debt Service -->
-      <div class="rounded-2xl bg-white dark:bg-forest-900 p-5 border border-stone-200 dark:border-forest-800 shadow-sm flex flex-col">
-        <div class="flex items-start justify-between gap-2 mb-2">
-          <div>
-            <h3 class="font-serif text-lg font-semibold text-forest-900 dark:text-stone-100">3-Year Revenue vs. IO</h3>
-            <p class="text-xs text-stone-500 dark:text-stone-400">Sensitivity: <span id="revSensVal" class="font-semibold text-forest-900 dark:text-brass-400">0%</span></p>
-          </div>
-          <input id="revSensSlider" type="range" min="-25" max="25" step="5" value="0" class="w-24 mt-2" title="Revenue Sensitivity (-25% to +25%)" />
-        </div>
-        <div class="relative flex-1 min-h-[240px]">
-          <canvas id="revenueChart"></canvas>
-        </div>
-      </div>
-    </section>
+  var sup = G.filter(function (r) { return !r[6] && !(r[3] >= 120 && r[2] < 80); }),
+      sw = 0, sc = 0;
+  sup.forEach(function (r) { sw += 2 * (r[4] + r[5]) * 10 * 0.6; });
+  G.slice(0, 5).forEach(function (r) { sc += r[4] * r[5] * 11; });
 
-    <!-- Detailed Comparison Table -->
-    <section class="rounded-2xl bg-white dark:bg-forest-900 border border-stone-200 dark:border-forest-800 shadow-sm overflow-hidden">
-      <div class="px-6 py-4 border-b border-stone-200 dark:border-forest-800 flex flex-wrap items-center justify-between gap-2">
-        <h2 class="font-serif text-lg font-semibold text-forest-900 dark:text-stone-100">Scenario Comparison Summary</h2>
-        <span class="text-xs text-stone-500 dark:text-stone-400">20-50 Harkins Rd • All figures in USD</span>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left">
-          <thead class="bg-alabaster dark:bg-forest-950/60 text-xs uppercase tracking-wider text-stone-500 dark:text-stone-400 border-b border-stone-200 dark:border-forest-800">
-            <tr>
-              <th class="px-6 py-3.5">Metric</th>
-              <th class="px-6 py-3.5">Option A (Lease-to-Purchase)</th>
-              <th class="px-6 py-3.5">Option B (All-In Purchase)</th>
-              <th class="px-6 py-3.5 text-brass-600 dark:text-brass-400">Option C (Phase 1 + Purchase)</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-stone-100 dark:divide-forest-800">
-            <tr>
-              <td class="px-6 py-3.5 font-medium">Build-Out Scope</td>
-              <td class="px-6 py-3.5">Full 25,000 SF ($4,842,783)</td>
-              <td class="px-6 py-3.5">Full 25,000 SF ($4,842,783)</td>
-              <td class="px-6 py-3.5 font-medium">Phase 1 ~10k SF ($2,002,008)</td>
-            </tr>
-            <tr>
-              <td class="px-6 py-3.5 font-medium">Upfront Property Purchase</td>
-              <td class="px-6 py-3.5">$0 (Lease Option)</td>
-              <td class="px-6 py-3.5">$3,500,000</td>
-              <td class="px-6 py-3.5 font-medium">$3,500,000</td>
-            </tr>
-            <tr class="bg-stone-50/60 dark:bg-forest-950/30 font-semibold">
-              <td class="px-6 py-3.5">Total Capital Required</td>
-              <td class="px-6 py-3.5">$4,842,783</td>
-              <td class="px-6 py-3.5">$8,342,783</td>
-              <td class="px-6 py-3.5 text-brass-600 dark:text-brass-400">$5,502,008</td>
-            </tr>
-            <tr>
-              <td class="px-6 py-3.5 font-medium">RSF Facility Surplus / (Gap)</td>
-              <td id="tblGapA" class="px-6 py-3.5 font-semibold text-sage-600 dark:text-emerald-400">+$1,457,217</td>
-              <td id="tblGapB" class="px-6 py-3.5 font-semibold text-amber-600 dark:text-amber-400">-$2,042,783</td>
-              <td id="tblGapC" class="px-6 py-3.5 font-semibold text-sage-600 dark:text-emerald-400">+$797,992</td>
-            </tr>
-            <tr>
-              <td class="px-6 py-3.5 font-medium">Founder / Reserve Equity Split</td>
-              <td class="px-6 py-3.5">51.0% / 49.0%</td>
-              <td class="px-6 py-3.5">51.0% / 49.0%</td>
-              <td class="px-6 py-3.5">51.0% / 49.0%</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+  var rl = [
+    ["Framing & wall panels (3,520 SF)", 3520 * P.wall],
+    ["Ceiling system (2,496 SF)", 2496 * 11],
+    ["Sealed floor coating (2,496 SF)", 2496 * 6.5],
+    ["Doors, pass-through, trim", 14000],
+    ["Two-tier rolling racks", 18.6 * act],
+    ["High-performance full-spectrum LED fixtures (~200 × 720 W class)", 210000],
+    ["Dehumidification & HVAC / DOAS", 25.2 * act],
+    ["Dosing, RO tie-in, fertigation, nursery & post-harvest", (8.5 + 6.7) * act],
+    ["Plumbing & trench drains", 12 * act],
+    ["Electrical distribution & controls", 14 * act]
+  ];
+  var room = rl.reduce(function (a, x) { return a + x[1]; }, 0);
 
-    <footer class="text-center text-xs text-stone-400 dark:text-stone-500 pt-2 pb-6">
-      SUUFI Cannabis Co. • 20-50 Harkins Road, Burlington, NJ • Internal Financial Model Simulator
-    </footer>
-  </main>
+  var L = [], cx = [], hs = [];
+  for (var m = 0; m <= 60; m++) { cx[m] = 0; hs[m] = 0; }
 
-  <script>
-    // --- State & Constants ---
-    const OPTIONS = {
-      A: { label: 'Option A — Lease-to-Purchase (25k SF)', buildout: 4842783, purchase: 0, total: 4842783, sub: 'Full 25k SF Build-Out • No upfront purchase' },
-      B: { label: 'Option B — All-In Outright Purchase', buildout: 4842783, purchase: 3500000, total: 8342783, sub: 'Full 25k SF ($4.84M) + Property ($3.50M)' },
-      C: { label: 'Option C — Phase 1 + Purchase', buildout: 2002008, purchase: 3500000, total: 5502008, sub: 'Phase 1 ($2.00M) + Property ($3.50M)' },
-    };
+  function add(cat, nm, amt, ph, a, b, hard) {
+    a = Math.max(1, a); b = Math.max(a, b);
+    L.push({ cat: cat, n: nm, a: amt, ph: ph, hard: hard });
+    for (var mm = a; mm <= b; mm++) {
+      if (hard) hs[mm] += amt / (b - a + 1);
+      else cx[mm] += amt / (b - a + 1);
+    }
+  }
 
-    const BASE_REVENUE = [3600000, 9600000, 16800000];
+  add("Shared", "Support rooms shell", sw * P.wall + sc, 1, 2, C, 1);
+  add("Shared", "Office wing refresh", 60000, 1, 2, C, 1);
+  add("Shared", "Fertigation & water plant (RO, tanks, chiller, injectors)", 160000, 1, 2, C, 1);
+  add("Shared", "Mechanical platform, CO₂, compressed air", 35000, 1, 2, C, 1);
+  add("Shared", "Processing, trim, vault & lab equipment", 110000, 1, 2, C, 1);
+  add("Shared", "Vault hardening & access control", 90000, 1, 2, C, 1);
+  add("Shared", "Licensing, security system & permits (C000099)", 85000, 1, 2, C, 1);
 
-    let state = {
-      selectedOption: 'C',
-      facility: 6300000,
-      rate: 11.5,
-      feePct: 1.85,
-      directorsPct: 19,
-      growthPct: 15,
-      revSens: 0,
-    };
+  add("Soft Costs", "Architecture, engineering & MEP design", 185000, 1, 1, C, 0);
+  add("Soft Costs", "Permitting, impact fees & inspections", 65000, 1, 1, C, 0);
+  add("Soft Costs", "Legal, entity, licensing counsel", 55000, 1, 1, C + 2, 0);
+  add("Soft Costs", "Appraisal / valuation services", 28000, 1, 1, 3, 0);
+  add("Soft Costs", "Project management & owner’s rep", 75000, 1, 1, C + 4, 0);
+  add("Soft Costs", "Insurance (builder’s risk / liability) during construction", 42000, 1, 1, C, 0);
 
-    const fmt = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
-    const fmtSigned = (n) => (n >= 0 ? '+' : '-') + fmt(Math.abs(n));
+  if (Rm >= 3) add("Shared", "Utility service upgrade & switchgear", 420000, 3, C + 2 * dl - 3, C + 2 * dl - 1, 1);
 
-    // --- Chart Instances ---
-    let capTableChart, fundingChart, revenueChart;
+  var shl = rl.slice(0, 4).reduce(function (a, x) { return a + x[1]; }, 0),
+      lights = rl[5][1],
+      tri = rl[6][1] + rl[7][1] + rl[8][1] + rl[9][1] + lights;
 
-    function getThemeColors() {
-      const isDark = document.documentElement.classList.contains('dark');
-      return {
-        text: isDark ? '#E7E5E4' : '#1B3022',
-        muted: isDark ? '#A8A29E' : '#78716C',
-        grid: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(27,48,34,0.08)',
-        founder: isDark ? '#B08D57' : '#1B3022',
-        directors: '#4A6B53',
-        growth: isDark ? '#C9A875' : '#B08D57',
-        buffer: isDark ? '#32543D' : '#CBD5CE',
-      };
+  for (var j = 1; j <= Rm; j++) {
+    var S1 = C + (j - 1) * dl,
+        rr = Math.ceil(j / 2),
+        t1 = j % 2 === 1;
+    var stageCost = t1 ? (shl + tri * 0.55) : (tri * 0.45);
+    add("Stages",
+      "Stage " + j + ": room " + rr + (t1 ? ", tier 1 (shell + primary MEP & lights)" : ", tier 2 (remaining racks, lights, HVAC)"),
+      stageCost, j, S1 - 2, S1, 1);
+  }
+
+  var hard = L.reduce(function (a, x) { return a + x.a; }, 0);
+  var con = hard * P.cont / 100;
+  for (m = 1; m <= 60; m++) {
+    if (hs[m]) cx[m] += hs[m] * (1 + P.cont / 100);
+  }
+  add("Soft Costs", "Contingency (" + P.cont + "%)", con, 1, 1, C + 6, 0);
+
+  if (buy) cx[1] += 3500000 * 1.02;
+  else cx[1] += 85000;
+
+  var prop = buy ? 3570000 : 85000,
+      capex = hard + con + prop;
+
+  var equipTotal = 0;
+  L.forEach(function (x) {
+    if (x.n.indexOf("LED") > -1 || x.n.indexOf("racks") > -1 || x.n.indexOf("Dehumidification") > -1 ||
+        x.n.indexOf("Fertigation") > -1 || x.n.indexOf("Processing") > -1 || x.n.indexOf("Vault") > -1) {
+      equipTotal += x.a;
+    }
+  });
+  equipTotal += (lights + 18.6 * act + 25.2 * act + (8.5 + 6.7) * act) * Rm * 0.5;
+
+  var lbs = 2500 * P.yc * P.cyc * yf,
+      fs = C + 5,
+      o = { rev: [], opx: [], prd: [], cx: cx, fl: [], tr: [], on: [] },
+      trim = 0.33, tp = 200, ga = 1470000,
+      fl = [], on = [];
+  for (m = 0; m <= 61; m++) { fl[m] = 0; on[m] = 0; }
+
+  for (m = 1; m <= 60; m++) {
+    var lab = 0, ut = 0, nu = 0;
+    for (var k = 1; k <= Rm; k++) {
+      var s1 = C + (k - 1) * dl, d = m - (s1 + 4);
+      if (m > s1) {
+        lab += 2500 / fte * 50000 / 12 * lf;
+        ut += 41 * 2500 / 12;
+        nu += 36 * cf * lbs / 12;
+        on[m]++;
+      }
+      if (d >= 0) {
+        var rp = k === 1 ? ([0.5, 0.75, 0.9][d] || 1) : ([0.7, 0.9][d] || 1);
+        fl[m] += lbs / 12 * rp;
+      }
+    }
+    var tr = fl[m] * trim;
+    o.fl[m] = fl[m]; o.tr[m] = tr;
+    o.prd[m] = lab + ut + nu + 50 * fl[m] + 10 * (fl[m] + tr);
+    var pre = m <= C ? 480000 / C : 0,
+        run = m > C ? ga / 12 * Math.pow(1.03, Math.floor((m - C - 1) / 12)) : 0,
+        dir = m >= C ? 275000 / 12 : 0,
+        pr = (buy ? 30643 / 12 : 12000) * (m >= 1 ? 1 : 0);
+    o.opx[m] = pre + run + dir + pr;
+    var pf = P.price * Math.pow(1 - P.ero / 100, Math.floor(Math.max(0, m - fs) / 12));
+    o.rev[m] = m > 1 ? fl[m - 1] * pf + fl[m - 1] * trim * tp * Math.pow(1 - P.ero / 100, Math.floor(Math.max(0, m - fs) / 12)) : 0;
+    o.on[m] = on[m];
+  }
+
+  function sim(Ln) {
+    var monthlyRate = P.rate / 100 / 12,
+        fee = (P.feePct / 100) * Ln,
+        ioMonthlyFull = Ln * monthlyRate,
+        reserve = ioMonthlyFull * P.intReserveMo,
+        cash = P.eq,
+        bal = 0,
+        drawn = 0,
+        rows = [],
+        minC = 1e15,
+        ioMonths = 36,
+        overdraw = false;
+
+    if (Ln > 0) {
+      var upfront = fee + reserve;
+      bal = upfront;
+      drawn = upfront;
+      cash = cash - fee + reserve;
+      if (cash < 0) {
+        var extra = -cash;
+        bal += extra;
+        drawn += extra;
+        cash = 0;
+      }
     }
 
-    function initCharts() {
-      const c = getThemeColors();
+    for (m = 1; m <= 60; m++) {
+      var it = bal * monthlyRate,
+          pr = 0;
 
-      // 1. Cap Table Donut
-      capTableChart = new Chart(document.getElementById('capTableChart'), {
-        type: 'doughnut',
-        data: {
-          labels: ['Founder / Suufi (51%)', 'Directors Pool', 'Misc. Growth Needs', 'Unallocated Buffer'],
-          datasets: [{
-            data: [51, 19, 15, 15],
-            backgroundColor: [c.founder, c.directors, c.growth, c.buffer],
-            borderWidth: 0,
-            hoverOffset: 6
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '64%',
-          plugins: {
-            legend: {
-              position: 'bottom',
-              labels: { color: c.text, boxWidth: 10, padding: 12, font: { size: 11 } }
-            },
-            tooltip: {
-              callbacks: { label: (ctx) => ` ${ctx.label}: ${ctx.raw.toFixed(1)}%` }
-            }
-          }
+      if (m > ioMonths && bal > 0) {
+        var rem = 84 - (m - ioMonths - 1);
+        if (rem > 0) {
+          var pay = bal * monthlyRate / (1 - Math.pow(1 + monthlyRate, -rem));
+          pr = Math.max(0, Math.min(bal, pay - it));
         }
-      });
-
-      // 2. Funding vs. RSF Facility
-      fundingChart = new Chart(document.getElementById('fundingChart'), {
-        type: 'bar',
-        data: {
-          labels: ['Option A', 'Option B', 'Option C'],
-          datasets: [
-            {
-              label: 'Capital Required',
-              data: [OPTIONS.A.total, OPTIONS.B.total, OPTIONS.C.total],
-              backgroundColor: ['#4A6B53', '#8F7040', '#1B3022'],
-              borderRadius: 8,
-            },
-            {
-              type: 'line',
-              label: 'RSF Facility',
-              data: [state.facility, state.facility, state.facility],
-              borderColor: '#B08D57',
-              borderWidth: 2.5,
-              borderDash: [6, 4],
-              pointRadius: 0,
-              fill: false
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { position: 'bottom', labels: { color: c.text, boxWidth: 10, font: { size: 11 } } },
-            tooltip: { callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${fmt(ctx.raw)}` } }
-          },
-          scales: {
-            x: { ticks: { color: c.text }, grid: { display: false } },
-            y: {
-              ticks: { color: c.muted, callback: (v) => '$' + (v / 1e6).toFixed(1) + 'M' },
-              grid: { color: c.grid }
-            }
-          }
-        }
-      });
-
-      // 3. 3-Year Revenue vs. Annual IO
-      revenueChart = new Chart(document.getElementById('revenueChart'), {
-        type: 'bar',
-        data: {
-          labels: ['Year 1', 'Year 2', 'Year 3'],
-          datasets: [
-            {
-              label: 'Gross Revenue',
-              data: [...BASE_REVENUE],
-              backgroundColor: '#4A6B53',
-              borderRadius: 8
-            },
-            {
-              label: 'Annual IO Debt Service',
-              data: [724500, 724500, 724500],
-              backgroundColor: '#B08D57',
-              borderRadius: 8
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { position: 'bottom', labels: { color: c.text, boxWidth: 10, font: { size: 11 } } },
-            tooltip: { callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${fmt(ctx.raw)}` } }
-          },
-          scales: {
-            x: { ticks: { color: c.text }, grid: { display: false } },
-            y: {
-              ticks: { color: c.muted, callback: (v) => '$' + (v / 1e6).toFixed(1) + 'M' },
-              grid: { color: c.grid }
-            }
-          }
-        }
-      });
-    }
-
-    function updateUI() {
-      const opt = OPTIONS[state.selectedOption];
-      const annualIO = state.facility * (state.rate / 100);
-      const monthlyIO = annualIO / 12;
-      const feeAmt = state.facility * (state.feePct / 100);
-      const netProceeds = state.facility - feeAmt;
-      const surplus = state.facility - opt.total;
-
-      const revMult = 1 + (state.revSens / 100);
-      const adjRev = BASE_REVENUE.map(v => Math.round(v * revMult));
-      const yr2Coverage = annualIO > 0 ? adjRev[1] / annualIO : 0;
-
-      // Banner & KPIs
-      document.getElementById('bannerOptionLabel').textContent = opt.label;
-      document.getElementById('kpiCapReq').textContent = fmt(opt.total);
-      document.getElementById('kpiCapSub').textContent = opt.sub;
-
-      const surplusEl = document.getElementById('kpiSurplus');
-      const badgeEl = document.getElementById('kpiSurplusBadge');
-      surplusEl.textContent = fmtSigned(surplus);
-      if (surplus >= 0) {
-        surplusEl.className = 'mt-2 text-2xl sm:text-3xl font-serif font-semibold text-sage-600 dark:text-emerald-400';
-        badgeEl.textContent = 'Fully Funded by Debt Facility';
-        badgeEl.className = 'mt-1 inline-flex items-center text-xs font-medium px-2 py-0.5 rounded-full bg-sage-100 text-forest-900 dark:bg-emerald-950/60 dark:text-emerald-300';
-      } else {
-        surplusEl.className = 'mt-2 text-2xl sm:text-3xl font-serif font-semibold text-amber-600 dark:text-amber-400';
-        badgeEl.textContent = 'Additional Capital / Equity Needed';
-        badgeEl.className = 'mt-1 inline-flex items-center text-xs font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300';
       }
 
-      document.getElementById('kpiMonthlyIO').textContent = fmt(monthlyIO);
-      document.getElementById('kpiAnnualIO').textContent = `${fmt(annualIO)} / yr • 36-mo IO @ ${state.rate.toFixed(2)}%`;
-      document.getElementById('kpiCoverage').textContent = `${yr2Coverage.toFixed(1)}x`;
-      document.getElementById('kpiRevYr2').textContent = `${fmt(adjRev[1])} gross revenue vs. IO`;
+      var net = o.rev[m] - o.opx[m] - o.prd[m] - cx[m] - it - pr,
+          dr = 0;
+      cash += net;
+      bal -= pr;
 
-      // Debt Controls Labels
-      document.getElementById('facilityVal').textContent = fmt(state.facility);
-      document.getElementById('rateVal').textContent = `${state.rate.toFixed(2)}%`;
-      document.getElementById('feeVal').textContent = `${state.feePct.toFixed(2)}% (${fmt(feeAmt)})`;
-      document.getElementById('debtNetProceeds').textContent = fmt(netProceeds);
-      document.getElementById('debtMonthlyBox').textContent = fmt(monthlyIO);
-      document.getElementById('debt3YrIO').textContent = fmt(annualIO * 3);
-
-      // Option Cards Active State & Pills
-      document.querySelectorAll('.option-card').forEach(card => {
-        const key = card.dataset.option;
-        const gap = state.facility - OPTIONS[key].total;
-        const pill = card.querySelector('.option-pill');
-        pill.textContent = gap >= 0 ? `${fmtSigned(gap)} Surplus` : `${fmtSigned(gap)} Gap`;
-        pill.className = `option-pill text-xs font-semibold ${gap >= 0 ? 'text-sage-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`;
-
-        if (key === state.selectedOption) {
-          card.classList.add('border-brass-500', 'ring-2', 'ring-brass-500/20');
-          card.classList.remove('border-stone-200', 'dark:border-forest-800');
+      if (m <= 36 && Ln > 0 && cash < P.buf) {
+        var need = P.buf - cash;
+        var avail = Ln - drawn;
+        if (need > avail) {
+          overdraw = true;
+          dr = avail;
         } else {
-          card.classList.remove('border-brass-500', 'ring-2', 'ring-brass-500/20');
-          card.classList.add('border-stone-200', 'dark:border-forest-800');
+          dr = need;
         }
+        cash += dr;
+        bal += dr;
+        drawn += dr;
+      }
+
+      minC = Math.min(minC, cash);
+      rows.push({
+        m: m, rev: o.rev[m], prd: o.prd[m], opx: o.opx[m],
+        ci: it, pr: pr, cx: cx[m], net: net, dr: dr,
+        bal: bal, cash: cash, on: o.on[m], fl: o.fl[m], tr: o.tr[m]
       });
-
-      // Table Gaps
-      ['A', 'B', 'C'].forEach(k => {
-        const g = state.facility - OPTIONS[k].total;
-        const el = document.getElementById('tblGap' + k);
-        el.textContent = fmtSigned(g);
-        el.className = `px-6 py-3.5 font-semibold ${g >= 0 ? 'text-sage-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`;
-      });
-
-      // Reserve Pool Sub-allocation (clamped to <= 49%)
-      const bufferPct = Math.max(0, 49 - state.directorsPct - state.growthPct);
-      document.getElementById('directorsVal').textContent = `${state.directorsPct.toFixed(1)}%`;
-      document.getElementById('growthVal').textContent = `${state.growthPct.toFixed(1)}%`;
-      document.getElementById('bufferVal').textContent = `${bufferPct.toFixed(1)}%`;
-
-      document.getElementById('revSensVal').textContent = (state.revSens >= 0 ? '+' : '') + `${state.revSens}%`;
-
-      // Update Charts
-      if (capTableChart) {
-        capTableChart.data.datasets[0].data = [51, state.directorsPct, state.growthPct, bufferPct];
-        capTableChart.update();
-      }
-      if (fundingChart) {
-        fundingChart.data.datasets[1].data = [state.facility, state.facility, state.facility];
-        fundingChart.update();
-      }
-      if (revenueChart) {
-        revenueChart.data.datasets[0].data = adjRev;
-        revenueChart.data.datasets[1].data = [annualIO, annualIO, annualIO];
-        revenueChart.update();
-      }
     }
+    return { rows: rows, drawn: drawn, fee: fee, reserve: reserve, minC: minC, bal60: bal, equipTotal: equipTotal, overdraw: overdraw };
+  }
 
-    function applyChartTheme() {
-      const c = getThemeColors();
-      [capTableChart, fundingChart, revenueChart].forEach(chart => {
-        if (!chart) return;
-        chart.options.plugins.legend.labels.color = c.text;
-        if (chart.options.scales) {
-          if (chart.options.scales.x) chart.options.scales.x.ticks.color = c.text;
-          if (chart.options.scales.y) {
-            chart.options.scales.y.ticks.color = c.muted;
-            chart.options.scales.y.grid.color = c.grid;
-          }
-        }
-      });
-      if (capTableChart) {
-        capTableChart.data.datasets[0].backgroundColor = [c.founder, c.directors, c.growth, c.buffer];
-        capTableChart.update();
-      }
-      if (fundingChart) fundingChart.update();
-      if (revenueChart) revenueChart.update();
+  var Ln = Lfix || P.facility,
+      r = sim(Ln);
+
+  var yrs = [];
+  for (var y = 0; y < 5; y++) {
+    var a = { rev: 0, prd: 0, opx: 0, ci: 0, pr: 0, cx: 0, fl: 0, tr: 0 };
+    r.rows.slice(y * 12, y * 12 + 12).forEach(function (x) {
+      for (var q in a) a[q] += x[q];
+    });
+    a.e = a.rev - a.prd - a.opx;
+    var da = (capex - prop) / 10;
+    a.da = da;
+    a.ebt = a.e - a.ci - da;
+    a.tax = Math.max(0, a.ebt) * 0.3;
+    a.ni = a.ebt - a.tax;
+    a.ds = a.ci + a.pr;
+    a.dscr = a.ds ? a.e / a.ds : 0;
+    yrs.push(a);
+  }
+
+  return {
+    L: L, rl: rl, room: room, hard: hard, des: 0, con: con,
+    prop: prop, capex: capex, Ln: Ln, r: r, yrs: yrs,
+    lbs: lbs, fs: fs, P: P, equipTotal: equipTotal
+  };
+}
+
+function tbl(h, rows) {
+  return "<tr>" + h.map(function (x, i) {
+    return "<th" + (i ? ' class="n"' : "") + ">" + x + "</th>";
+  }).join("") + "</tr>" + rows;
+}
+
+function dt(m) {
+  return new Date(2027, m - 1, 1).toLocaleString("en-US", { month: "short", year: "numeric" });
+}
+
+function draw(m) {
+  var P = S,
+      h = '<rect x="-1" y="-1" width="163" height="153" fill="none" stroke="var(--tx)" stroke-width="1.2"/>',
+      R = [];
+  for (var i = 0; i < 5; i++) {
+    var k = i + 1,
+        s1 = 2 * i + 1,
+        s2 = 2 * i + 2,
+        on = s1 <= P.steps,
+        t2 = s2 <= P.steps,
+        c = (on ? 2500 : 0) + (t2 ? 2500 : 0);
+    R.push([
+      on ? "Room " + k : "Room " + k + " (future)",
+      on ? "C" : "X",
+      i * 32, 0, 32, 78, c,
+      on ? "Tier 1: month " + (P.C + (s1 - 1) * P.dl) + (t2 ? " · Tier 2: month " + (P.C + (s2 - 1) * P.dl) : " · tier 2 not built")
+        : "Not built"
+    ]);
+  }
+  G.forEach(function (g) { R.push([g[0], g[1], g[2], g[3], g[4], g[5], 0, g[6] ? "" : ""]); });
+
+  R.forEach(function (r, k) {
+    var c = D[r[1]][1],
+        isX = r[1] === "X";
+    h += '<g class="rm" data-k="' + k + '"><rect x="' + r[2] + '" y="' + r[3] + '" width="' + r[4] + '" height="' + r[5] +
+      '" fill="' + c + '" fill-opacity="' + (isX ? 0.3 : (r[4] > 100 && r[5] < 9 ? 0.45 : 0.9)) +
+      '" stroke="' + (isX ? "#1d4ed8" : "var(--bg)") + '" stroke-width=".4"' +
+      (isX ? ' stroke-dasharray="2 1.5"' : "") +
+      '/><text x="' + (r[2] + r[4] / 2) + '" y="' + (r[3] + r[5] / 2) +
+      '" text-anchor="middle" fill="' + (isX ? "var(--tx)" : "#fff") +
+      '" font-size="2.4" font-weight="600" font-family="system-ui">' +
+      (r[4] < 20 && r[0].length > 10 ? r[0].split(" ")[0] : r[0]) +
+      (r[6] ? '<tspan x="' + (r[2] + r[4] / 2) + '" dy="3">' + r[6].toLocaleString() + ' SF canopy</tspan><tspan x="' +
+        (r[2] + r[4] / 2) + '" dy="3">' + r[7].split(" · ")[0] + "</tspan>" : "") +
+      "</text></g>";
+  });
+  for (i = 0; i < 3; i++) h += '<rect x="' + (128 + i * 10) + '" y="150.2" width="6" height="2.6" fill="#1d4ed8"/>';
+  h += '<text x="80" y="-3" text-anchor="middle" font-size="2.6" fill="var(--mut)" font-family="system-ui">North · 161 ft</text>';
+  h += '<text x="80" y="158" text-anchor="middle" font-size="2.6" fill="var(--mut)" font-family="system-ui">Front (Route 130 side) · office wing left · docks south</text>';
+  $("plan").innerHTML = h;
+  window.PR = R;
+  $("leg").innerHTML = Object.keys(D).map(function (k) {
+    return '<span><i style="background:' + D[k][1] + '"></i>' + D[k][0] + "</span>";
+  }).join("") + "<span>Each flower room: 32 × 78 ft footprint × 2 tiers = 5,000 SF canopy</span>";
+}
+
+function site() {
+  $("site").innerHTML =
+    '<style>.t{font:11px system-ui;fill:var(--tx)}.s{font:9.5px system-ui;fill:var(--mut)}</style>' +
+    '<rect x="150" y="10" width="440" height="215" fill="var(--bg)" stroke="var(--bd)" stroke-width="2"/>' +
+    '<rect x="150" y="235" width="440" height="270" fill="var(--bg)" stroke="var(--bd)" stroke-width="2"/>' +
+    '<text class="t" x="170" y="32" font-weight="700">Lot 5.04 · 1.79 acres · expansion land</text>' +
+    '<rect x="300" y="60" width="240" height="130" fill="#bfdbfe" fill-opacity=".4" stroke="#1d4ed8" stroke-dasharray="6 4"/>' +
+    '<text class="t" x="330" y="128">Future building pad</text>' +
+    '<text class="t" x="170" y="257" font-weight="700">Lot 5.01 · 1.68 acres · existing building</text>' +
+    '<rect x="165" y="270" width="410" height="215" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-dasharray="10 4"/>' +
+    '<text class="s" x="172" y="283">10 ft security fence · CCTV perimeter</text>' +
+    '<rect x="215" y="300" width="230" height="150" fill="#1d4ed8"/>' +
+    '<text x="330" y="372" text-anchor="middle" fill="#fff" font-size="13" font-weight="700" font-family="system-ui">5 FLOWER ROOMS + MFG</text>' +
+    '<rect x="215" y="420" width="100" height="30" fill="#1e40af"/>' +
+    '<text x="265" y="439" text-anchor="middle" fill="#fff" font-size="10" font-family="system-ui">Office wing</text>' +
+    '<rect x="445" y="410" width="60" height="40" fill="#dbeafe" stroke="#1d4ed8"/>' +
+    '<text class="s" x="452" y="433">Docks</text>' +
+    '<rect x="460" y="300" width="100" height="70" fill="#eff6ff" stroke="#1d4ed8" stroke-dasharray="4 3"/>' +
+    '<text class="t" x="468" y="330">Utility &amp; generator</text><text class="t" x="468" y="344">yard</text>' +
+    '<rect x="215" y="465" width="200" height="16" fill="#bfdbfe" stroke="#1d4ed8"/>' +
+    '<text class="s" x="222" y="477">Employee parking</text>' +
+    '<rect x="430" y="460" width="130" height="20" fill="#dbeafe" stroke="#1d4ed8"/>' +
+    '<text class="s" x="440" y="474">Secure truck court</text>' +
+    '<rect x="160" y="370" width="10" height="44" fill="#1d4ed8"/>' +
+    '<text class="s" x="95" y="395">Access gate</text>' +
+    '<text class="t" x="10" y="270" font-weight="700">Harkins Drive</text>' +
+    '<path d="M135 20V520" stroke="var(--mut)" stroke-width="10" opacity=".35"/>' +
+    '<text class="t" x="165" y="528">State Highway Route 130 (south)</text>' +
+    '<text class="t" x="520" y="520">Cedar Lane</text>';
+}
+
+function checkWarnings(m, r) {
+  var msgs = [];
+  if (r.overdraw || r.drawn > S.facility * 0.98) {
+    msgs.push("Facility near or at capacity. Drawn " + M(r.drawn) + " of " + M(S.facility) + ". Consider increasing facility size or adding equity.");
+  }
+  if (r.minC < 0) {
+    msgs.push("Cash goes negative (low of " + M(r.minC) + "). Increase equity, interest reserve, or reduce stages / contingency.");
+  }
+  if (S.eq === 0 && r.drawn + (m.equipTotal * S.equipFinPct / 100) < m.capex * 0.95) {
+    msgs.push("Sources appear short of total capital. Add equity or raise facility / equipment financing.");
+  }
+  if (m.yrs[2] && m.yrs[2].dscr < 1.0) {
+    msgs.push("Year 3 interest coverage below 1.0×. Review price, yield, or debt service assumptions.");
+  }
+  var panel = $("warnPanel");
+  if (msgs.length) {
+    panel.innerHTML = "<b>Check</b>" + msgs.map(function (t) { return "<div>• " + t + "</div>"; }).join("");
+    panel.classList.add("show");
+  } else {
+    panel.classList.remove("show");
+    panel.innerHTML = "";
+  }
+}
+
+function render() {
+  var m = model(S),
+      r = m.r,
+      Y = m.yrs,
+      y3 = Y[2],
+      rows = r.rows;
+  draw(m);
+  checkWarnings(m, r);
+
+  var fm = 0;
+  for (var i = 0; i < 60; i++) if (rows[i].rev > 0) { fm = rows[i].m; break; }
+  var burn = 0, pre = 0;
+  rows.forEach(function (x) { burn = Math.max(burn, -x.net); });
+  for (i = 0; i < m.fs - 1; i++) pre += -rows[i].net;
+
+  var ioMonthly = (S.facility * (S.rate / 100)) / 12;
+  var equipFin = m.equipTotal * (S.equipFinPct / 100);
+
+  $("kpi").innerHTML = [
+    [M(m.hard + m.con), "Hard construction + equipment"],
+    [M(m.prop), S.own === "buy" ? "Property" : "Option / deposit"],
+    [M(S.eq), "Cash equity"],
+    [M(S.facility), "RSF senior facility"],
+    [(S.steps * 2500).toLocaleString() + " SF", "Canopy at full build"],
+    [Math.round(m.lbs * S.steps).toLocaleString() + " lb", "Annual flower output (full)"],
+    ["Month " + (S.C + (S.steps - 1) * S.dl), "Full canopy online"],
+    ["Month " + fm, "First revenue"],
+    [M(pre / (m.fs - 1 || 1)), "Avg monthly burn pre-revenue"],
+    [M(burn), "Peak monthly burn"],
+    [M(r.reserve), "Interest reserve funded"],
+    [M(equipFin), "Equipment under separate financing"],
+    [M(y3.e), "Year 3 EBITDA"],
+    [y3.dscr.toFixed(2) + "×", "Year 3 interest coverage"],
+    [M(ioMonthly) + "/mo", "RSF monthly IO (full draw)"],
+    [M(r.drawn), "Total facility drawn"]
+  ].map(function (k) {
+    return '<div class="k"><b>' + k[0] + "</b><span>" + k[1] + "</span></div>";
+  }).join("");
+
+  var h = "", g = "";
+  m.L.forEach(function (x) {
+    if (x.cat !== g) { g = x.cat; h += '<tr class="g"><td colspan="3">' + g + "</td></tr>"; }
+    h += "<tr><td>" + x.n + '</td><td class="n">' + M(x.a) + '</td><td class="n">Phase ' + x.ph + "</td></tr>";
+  });
+  h += '<tr class="t"><td>Total capital budget (excl. property path)</td><td class="n">' + M(m.hard + m.con) + "</td><td></td></tr>" +
+       "<tr><td>Property / option path</td><td class=\"n\">" + M(m.prop) + "</td><td></td></tr>" +
+       '<tr class="t"><td>Grand total</td><td class="n">' + M(m.capex) + "</td><td></td></tr>";
+  $("bud").innerHTML = tbl(["Item", "Budget", "Phase"], h);
+
+  $("rc").innerHTML = tbl(["Item", "Cost"], m.rl.map(function (x) {
+    return "<tr><td>" + x[0] + '</td><td class="n">' + M(x[1]) + "</td></tr>";
+  }).join("") +
+    '<tr class="t"><td>One room (5,000 SF canopy)</td><td class="n">' + M(m.room) + "</td></tr>" +
+    "<tr><td>Per SF of canopy</td><td class=\"n\">$" + (m.room / 5000).toFixed(0) + "</td></tr>");
+
+  var ph = "", mk = 1 + S.cont / 100, cum = 0, INC = [];
+  for (var k = 1; k <= S.steps; k++) {
+    var inc = 0;
+    m.L.forEach(function (x) { if (x.ph === k) inc += x.a; });
+    inc *= mk;
+    INC.push(inc);
+    cum += inc;
+    ph += "<tr><td>Stage " + k + ": room " + Math.ceil(k / 2) + ", tier " + (k % 2 ? 1 : 2) +
+      (k === 1 ? " + shared plant" : "") + (k === 3 ? " + utility upgrade" : "") +
+      '</td><td class="n">' + (k * 2500).toLocaleString() + ' SF</td><td class="n">' + M(inc) +
+      '</td><td class="n">' + M(cum) + '</td><td class="n">' + M(cum + m.prop) + "</td></tr>";
+  }
+  $("ph").innerHTML = tbl(["Phase", "Canopy", "Added cost", "Cumulative build", "With property"], ph);
+
+  var sourcesTotal = S.eq + r.drawn + equipFin;
+  $("su").innerHTML = tbl(["Sources", "Amount", "Uses", "Amount"],
+    "<tr><td>Cash equity</td><td class=\"n\">" + M(S.eq) +
+    "</td><td>Hard construction & equipment</td><td class=\"n\">" + M(m.hard) + "</td></tr>" +
+    "<tr><td>RSF facility drawn</td><td class=\"n\">" + M(r.drawn) +
+    "</td><td>Soft costs & contingency</td><td class=\"n\">" + M(m.con) + "</td></tr>" +
+    "<tr><td>Equipment financing (" + S.equipFinPct + "%)</td><td class=\"n\">" + M(equipFin) +
+    "</td><td>Property / option path</td><td class=\"n\">" + M(m.prop) + "</td></tr>" +
+    "<tr><td></td><td></td><td>Origination fee</td><td class=\"n\">" + M(r.fee) + "</td></tr>" +
+    "<tr><td></td><td></td><td>Interest reserve (" + S.intReserveMo + " mo)</td><td class=\"n\">" + M(r.reserve) + "</td></tr>" +
+    "<tr><td></td><td></td><td>Cash buffer & working capital</td><td class=\"n\">" + M(Math.max(0, sourcesTotal - m.capex - r.fee - r.reserve)) + "</td></tr>" +
+    '<tr class="t"><td>Total sources</td><td class="n">' + M(sourcesTotal) +
+    '</td><td>Total uses</td><td class="n">' + M(sourcesTotal) + "</td></tr>");
+
+  var t = "";
+  rows.forEach(function (x) {
+    var lab = x.m <= S.C ? "Construction" : x.m < m.fs ? "Grow-in" : x.m < m.fs + (S.steps - 1) * S.dl + 3 ? "Ramp-up" : "Steady";
+    t += "<tr><td>" + x.m + "</td><td>" + lab +
+      '</td><td class="n">' + x.on +
+      '</td><td class="n">' + K(x.rev) +
+      '</td><td class="n">' + K(x.prd) +
+      '</td><td class="n">' + K(x.opx) +
+      '</td><td class="n">' + K(x.ci) +
+      '</td><td class="n">' + K(x.pr) +
+      '</td><td class="n">' + K(x.cx) +
+      '</td><td class="n">' + K(x.net) +
+      '</td><td class="n">' + K(x.dr) +
+      '</td><td class="n">' + K(x.bal) +
+      '</td><td class="n' + (x.cash < 0 ? " bad" : "") + '">' + K(x.cash) + "</td></tr>";
+  });
+  $("mon").innerHTML = tbl(["Mo", "Phase", "Stages", "Revenue", "Production", "Overhead", "Interest", "Principal", "Capex", "Net cash flow", "Draw", "Facility bal", "Cash"], t);
+
+  var mx = 1;
+  rows.forEach(function (x) { mx = Math.max(mx, x.rev, x.cash, x.bal); });
+  var b = "", p1 = "", p2 = "";
+  rows.forEach(function (x, i) {
+    var X = 8 + i * 6;
+    b += '<rect x="' + X + '" y="' + (160 - x.rev / mx * 145) + '" width="4.5" height="' + (x.rev / mx * 145) + '" fill="#93c5fd"/>';
+    p1 += (X + 2) + "," + (160 - Math.max(0, x.cash) / mx * 145) + " ";
+    p2 += (X + 2) + "," + (160 - x.bal / mx * 145) + " ";
+  });
+  $("chart").innerHTML = b +
+    '<polyline fill="none" stroke="#0ea5e9" stroke-width="1.6" points="' + p2 + '"/>' +
+    '<polyline fill="none" stroke="#1e3a8a" stroke-width="2" points="' + p1 + '"/>' +
+    '<line x1="8" x2="372" y1="160" y2="160" stroke="var(--bd)"/>' +
+    '<text x="8" y="172" font-size="7" fill="var(--mut)">Month 1</text>' +
+    '<text x="342" y="172" font-size="7" fill="var(--mut)">Month 60</text>' +
+    '<text x="8" y="9" font-size="7" fill="var(--mut)">Peak axis: ' + M(mx) + "</text>";
+
+  var a = ["Revenue", "Production costs", "Overhead", "EBITDA", "Interest", "Principal", "D&A", "Pre-tax income", "Tax (30%)", "Net income", "Interest coverage"],
+      ks = ["rev", "prd", "opx", "e", "ci", "pr", "da", "ebt", "tax", "ni", "dscr"],
+      at = "";
+  ks.forEach(function (q, i) {
+    at += "<tr><td>" + a[i] + "</td>" + Y.map(function (y) {
+      return '<td class="n">' + (q === "dscr" ? (y.dscr ? y.dscr.toFixed(2) + "×" : "n/a") :
+        M(q === "prd" || q === "opx" || q === "ci" || q === "pr" || q === "da" ? -y[q] : y[q])) + "</td>";
+    }).join("") + "</tr>";
+  });
+  at += "<tr><td>Flower lb sold</td>" + Y.map(function (y) {
+    return '<td class="n">' + Math.round(y.fl).toLocaleString() + "</td>";
+  }).join("") + "</tr>" +
+    "<tr><td>All-in cash cost per lb</td>" + Y.map(function (y) {
+      return '<td class="n">' + (y.fl ? M((y.prd + y.opx) / y.fl) : "n/a") + "</td>";
+    }).join("") + "</tr>";
+  $("an").innerHTML = tbl(["", "Year 1", "Year 2", "Year 3", "Year 4", "Year 5"], at);
+
+  var ln = "";
+  [
+    ["Facility size", M(S.facility)],
+    ["Lender", "Red-Syndicate Finance, LLC"],
+    ["Rate", S.rate.toFixed(2) + "% fixed"],
+    ["Structure", "36-month interest-only"],
+    ["Monthly IO (full draw)", M(ioMonthly)],
+    ["Interest reserve funded", M(r.reserve) + " (" + S.intReserveMo + " months)"],
+    ["Origination fee (" + S.feePct + "%)", M(r.fee)],
+    ["Total drawn (model)", M(r.drawn)],
+    ["Equipment financing (separate)", M(equipFin) + " (" + S.equipFinPct + "% of equipment)"],
+    ["Security", "First mortgage + liens on eligible equipment"],
+    ["Prepayment", "No prepayment penalties"],
+    ["License", "C000099 · 25–50k SF cultivation"]
+  ].forEach(function (z) {
+    ln += "<tr><td>" + z[0] + '</td><td class="n" style="white-space:normal;text-align:left">' + z[1] + "</td></tr>";
+  });
+  $("ln").innerHTML = ln;
+
+  var pr = [800, 1000, 1200, 1500, 1800],
+      yc = [0.05, 0.06, 0.07, 0.08],
+      sn = "";
+  yc.forEach(function (c) {
+    sn += "<tr><td>" + c + " lb/SF/cycle</td>" + pr.map(function (p) {
+      var Q = {};
+      for (var q in S) Q[q] = S[q];
+      Q.price = p; Q.yc = c;
+      var d = model(Q, S.facility).yrs[2].dscr;
+      return '<td class="n' + (d < 1 ? " bad" : "") + '">' + d.toFixed(2) + "×</td>";
+    }).join("") + "</tr>";
+  });
+  $("sn").innerHTML = tbl(["Yield \\ Year-1 price"].concat(pr.map(function (p) { return "$" + p; })), sn);
+
+  var gts = [
+    "Recipe locked: yield ≥ 0.06 lb/SF, ≥ 98% first-pass lab, ≥ 95% hours in-spec",
+    "Tier 2 matches tier 1 within 5% yield spread",
+    "Room 2 replicates room 1 on the same recipe within 5%",
+    "Tier 2 of room 2 holds; cost per lb declining",
+    "Room 3 clean full cycle, no new failure modes",
+    "Labor hours and kWh per lb trending down",
+    "Room 4 at standard",
+    "Energy and water intensity at target",
+    "Room 5 at standard",
+    "Full canopy: continuous improvement cycle only"
+  ],
+      rmh = "";
+  for (var q = 1; q <= S.steps; q++) {
+    var so = S.C + (q - 1) * S.dl;
+    rmh += "<tr><td>" + q + "</td><td>Room " + Math.ceil(q / 2) + ", tier " + (q % 2 ? 1 : 2) +
+      '</td><td class="n">' + (q * 2500).toLocaleString() + ' SF</td><td>Month ' + so + " · " + dt(so) +
+      '</td><td style="white-space:normal">' + gts[q - 1] + '</td><td class="n">' + M(INC[q - 1]) + "</td></tr>";
+  }
+  $("rm").innerHTML = tbl(["Stage", "Build", "Canopy", "Online", "Gate before next stage", "Added cost"], rmh);
+
+  var full = S.C + (S.steps - 1) * S.dl,
+      tg = (S.steps * 2500).toLocaleString() + " SF";
+  $("rmn").textContent = full <= 12
+    ? tg + " online by month " + full + " (" + dt(full) + "), inside the first 12 months — required for license C000099."
+    : tg + " online in month " + full + " (" + dt(full) + "). Fast-track compresses stages but increases gate risk. Month 1 = January 2027.";
+
+  window.MR = r.rows;
+  if (T3.ok) update3d();
+}
+
+(function () {
+  var h = "";
+  F.forEach(function (f) {
+    h += '<div><label>' + f[1] + ' <b id="o_' + f[0] + '"></b></label>' +
+      '<input type="range" id="i_' + f[0] + '" min="' + f[2] + '" max="' + f[3] + '" step="' + f[4] + '" value="' + S[f[0]] + '"></div>';
+  });
+  h += '<div><label>Crop strategy</label><select id="i_strat">' +
+    '<option value="one">One crop (standardized)</option>' +
+    '<option value="multi">Multi-strain (lower yield, higher inputs)</option></select></div>' +
+    '<div><label>Property path</label><select id="i_own">' +
+    '<option value="lto" selected>Lease-to-Buy</option>' +
+    '<option value="buy">Acquire building ($3.5 M)</option></select></div>';
+  $("ctl").innerHTML = h;
+
+  var fmt = function (k, v) {
+    v = parseFloat(v);
+    if (k === "eq" || k === "buf" || k === "facility") return "$" + (v / 1000) + "k";
+    if (k === "price") return "$" + v;
+    if (k === "rate" || k === "feePct") return v.toFixed(2) + "%";
+    if (k === "equipFinPct") return v + "%";
+    if (k === "intReserveMo") return v + " mo";
+    return v;
+  };
+  F.forEach(function (f) {
+    var e = $("i_" + f[0]), o = $("o_" + f[0]);
+    o.textContent = fmt(f[0], e.value);
+    e.oninput = function () {
+      S[f[0]] = parseFloat(e.value);
+      o.textContent = fmt(f[0], e.value);
+      render();
+    };
+  });
+  ["strat", "own"].forEach(function (k) {
+    $("i_" + k).onchange = function (e) { S[k] = e.target.value; render(); };
+  });
+})();
+
+var T = [
+  ["plan", "Floor plan"],
+  ["d3", "3D walkthrough"],
+  ["site", "Site plan"],
+  ["bud", "Budget & phases"],
+  ["mon", "Monthly (60 mo)"],
+  ["ann", "Annual, debt & risk"],
+  ["str", "Ownership & strategy"]
+];
+$("tabs").innerHTML = T.map(function (t, i) {
+  return '<button data-t="' + t[0] + '"' + (i ? "" : ' class="on"') + ">" + t[1] + "</button>";
+}).join("");
+$("tabs").onclick = function (e) {
+  var t = e.target.dataset.t;
+  if (!t) return;
+  [].forEach.call($("tabs").children, function (b) { b.classList.toggle("on", b.dataset.t === t); });
+  T.forEach(function (x) { $("v_" + x[0]).classList.toggle("hide", x[0] !== t); });
+  T3.on = t === "d3";
+  if (t === "d3") init3d();
+};
+
+$("plan").addEventListener("click", function (e) {
+  var g = e.target.closest(".rm");
+  if (!g) return;
+  var r = window.PR[g.dataset.k];
+  $("info").innerHTML = "<b>" + r[0] + "</b> · " + r[4] + " × " + r[5] + " ft = " + (r[4] * r[5]).toLocaleString() + " SF" +
+    (r[6] ? " · " + r[6].toLocaleString() + " SF canopy · " + r[7] : "");
+});
+
+var T3 = {};
+function init3d() {
+  var cv = $("c3");
+  if (T3.ok) { size3(); return; }
+  if (typeof THREE === "undefined") {
+    $("i3").textContent = "3D view requires three.js (cdnjs).";
+    return;
+  }
+  var Z = THREE,
+      rd = new Z.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }),
+      sc = new Z.Scene(),
+      cam = new Z.PerspectiveCamera(40, 1.6, 1, 3000),
+      a = { th: 0.5, ph: 1, r: 250, t: [80, 0, 75] };
+  rd.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  sc.add(new Z.AmbientLight(0xffffff, 0.85));
+  var dl = new Z.DirectionalLight(0xffffff, 0.55);
+  dl.position.set(-120, 220, -60);
+  sc.add(dl);
+
+  function bx(x, y, z, w, h, d, col, op, ed) {
+    var m = new Z.Mesh(new Z.BoxGeometry(w, h, d), new Z.MeshLambertMaterial({ color: col, transparent: op < 1, opacity: op }));
+    m.position.set(x + w / 2, y + h / 2, z + d / 2);
+    sc.add(m);
+    if (ed) {
+      var l = new Z.LineSegments(new Z.EdgesGeometry(m.geometry), new Z.LineBasicMaterial({ color: ed, transparent: true, opacity: 0.55 }));
+      l.position.copy(m.position);
+      sc.add(l);
+      m.userData.l = l;
     }
+    return m;
+  }
+  function lab(t, x, y, z, k) {
+    var c = document.createElement("canvas");
+    c.width = 256; c.height = 64;
+    var g = c.getContext("2d");
+    g.font = "bold 28px system-ui";
+    g.fillStyle = "#fff";
+    g.strokeStyle = "#0b1f3a";
+    g.lineWidth = 4;
+    g.textAlign = "center";
+    g.strokeText(t, 128, 40);
+    g.fillText(t, 128, 40);
+    var sp = new Z.Sprite(new Z.SpriteMaterial({ map: new Z.CanvasTexture(c), transparent: true, depthTest: false }));
+    sp.position.set(x, y, z);
+    sp.scale.set(k * 4, k, 1);
+    sc.add(sp);
+  }
 
-    // --- Event Listeners ---
-    document.querySelectorAll('.option-card').forEach(card => {
-      card.addEventListener('click', () => {
-        state.selectedOption = card.dataset.option;
-        updateUI();
-      });
-    });
+  bx(-20, -0.6, -20, 201, 0.6, 191, 0xcbd5e1, 1);
+  bx(0, 0, 0, 161, 0.2, 151, 0xe2e8f0, 1);
+  bx(0, 0, 0, 161, 20.5, 151, 0x93c5fd, 0.03, 0x1d4ed8);
 
-    document.getElementById('facilitySlider').addEventListener('input', (e) => {
-      state.facility = Number(e.target.value);
-      updateUI();
-    });
-    document.getElementById('rateSlider').addEventListener('input', (e) => {
-      state.rate = Number(e.target.value);
-      updateUI();
-    });
-    document.getElementById('feeSlider').addEventListener('input', (e) => {
-      state.feePct = Number(e.target.value);
-      updateUI();
-    });
+  T3.sh = []; T3.st = []; T3.sup = [];
+  for (var i = 0; i < 5; i++) {
+    T3.sh.push(bx(i * 32, 0, 0, 32, 16, 78, 0x60a5fa, 0.12, 0x1d4ed8));
+    lab("Room " + (i + 1), i * 32 + 16, 22, 39, 6.5);
+    for (var t = 0; t < 2; t++) {
+      var y0 = t ? 8 : 2,
+          dk = bx(i * 32 + 2, y0, 4, 28, 0.8, 70, 0x64748b, 1),
+          cn = bx(i * 32 + 3, y0 + 0.8, 6, 26, 1.4, 66, 0x93c5fd, 1),
+          /* two distinct yellow light layers */
+          lt = new Z.Mesh(new Z.BoxGeometry(26, 0.3, 66), new Z.MeshBasicMaterial({ color: 0xfacc15 }));
+      lt.position.set(i * 32 + 16, y0 + 5.2, 39);
+      sc.add(lt);
+      var lt2 = new Z.Mesh(new Z.BoxGeometry(26, 0.25, 66), new Z.MeshBasicMaterial({ color: 0xfde047 }));
+      lt2.position.set(i * 32 + 16, y0 + 5.7, 39);
+      sc.add(lt2);
+      var gh = new Z.LineSegments(new Z.EdgesGeometry(new Z.BoxGeometry(28, 6, 70)), new Z.LineBasicMaterial({ color: 0x1d4ed8, transparent: true, opacity: 0.3 }));
+      gh.position.set(i * 32 + 16, y0 + 3, 39);
+      sc.add(gh);
+      T3.st.push({ deck: dk, can: cn, lt: lt, lt2: lt2, gh: gh });
+    }
+  }
+  G.forEach(function (g) {
+    var hgt = g[6] ? 0.35 : 9;
+    T3.sup.push(bx(g[2], 0, g[3], g[4], hgt, g[5], D[g[1]][1], 0.7, 0x0b1f3a));
+  });
+  lab("Office", 40, 12, 136, 5);
+  lab("Receiving", 143, 12, 136, 5);
+  lab("Mfg", 80, 12, 100, 5);
 
-    document.getElementById('resetDebtBtn').addEventListener('click', () => {
-      state.facility = 6300000;
-      state.rate = 11.5;
-      state.feePct = 1.85;
-      document.getElementById('facilitySlider').value = 6300000;
-      document.getElementById('rateSlider').value = 11.5;
-      document.getElementById('feeSlider').value = 1.85;
-      updateUI();
-    });
+  T3.a = a; T3.cv = cv; T3.rd = rd; T3.cam = cam; T3.sc = sc;
 
-    document.getElementById('directorsSlider').addEventListener('input', (e) => {
-      const val = Number(e.target.value);
-      state.directorsPct = val;
-      if (state.directorsPct + state.growthPct > 49) {
-        state.growthPct = 49 - state.directorsPct;
-        document.getElementById('growthSlider').value = state.growthPct;
-      }
-      updateUI();
-    });
+  function place() {
+    var t = a.t;
+    cam.position.set(t[0] + a.r * Math.sin(a.ph) * Math.sin(a.th), t[1] + a.r * Math.cos(a.ph), t[2] + a.r * Math.sin(a.ph) * Math.cos(a.th));
+    cam.lookAt(t[0], t[1], t[2]);
+  }
+  var P = {};
+  cv.onpointerdown = function (e) { cv.setPointerCapture(e.pointerId); P[e.pointerId] = [e.clientX, e.clientY]; };
+  cv.onpointerup = cv.onpointercancel = function (e) { delete P[e.pointerId]; };
+  cv.onpointermove = function (e) {
+    var p = P[e.pointerId];
+    if (!p) return;
+    var ids = Object.keys(P);
+    if (ids.length === 1) {
+      a.th -= (e.clientX - p[0]) * 0.008;
+      a.ph = Math.max(0.12, Math.min(1.5, a.ph - (e.clientY - p[1]) * 0.008));
+    } else {
+      var q = P[ids[0] === e.pointerId ? ids[1] : ids[0]],
+          d0 = Math.hypot(p[0] - q[0], p[1] - q[1]),
+          d1 = Math.hypot(e.clientX - q[0], e.clientY - q[1]);
+      a.r = Math.max(30, Math.min(600, a.r * d0 / (d1 || 1)));
+    }
+    P[e.pointerId] = [e.clientX, e.clientY];
+  };
+  cv.onwheel = function (e) {
+    e.preventDefault();
+    a.r = Math.max(30, Math.min(600, a.r * (1 + e.deltaY * 0.001)));
+  };
 
-    document.getElementById('growthSlider').addEventListener('input', (e) => {
-      const val = Number(e.target.value);
-      state.growthPct = val;
-      if (state.directorsPct + state.growthPct > 49) {
-        state.directorsPct = 49 - state.growthPct;
-        document.getElementById('directorsSlider').value = state.directorsPct;
-      }
-      updateUI();
-    });
+  var V = {
+    o: { th: 0.5, ph: 1, r: 250, t: [80, 0, 75] },
+    t: { th: 0, ph: 0.12, r: 330, t: [80, 0, 75] },
+    r: { th: 0.3, ph: 1.3, r: 75, t: [16, 6, 39] }
+  };
+  [].forEach.call($("v_d3").querySelectorAll("button[data-v]"), function (b) {
+    b.onclick = function () {
+      var v = V[b.dataset.v];
+      a.th = v.th; a.ph = v.ph; a.r = v.r; a.t = v.t.slice();
+    };
+  });
 
-    document.getElementById('revSensSlider').addEventListener('input', (e) => {
-      state.revSens = Number(e.target.value);
-      updateUI();
-    });
+  $("reset3d").onclick = function () {
+    a.th = 0.5; a.ph = 1; a.r = 250; a.t = [80, 0, 75];
+    $("i3m").value = 1;
+    update3d();
+  };
 
-    document.getElementById('themeToggle').addEventListener('click', () => {
-      const html = document.documentElement;
-      const isDark = html.classList.toggle('dark');
-      document.getElementById('sunIcon').classList.toggle('hidden', !isDark);
-      document.getElementById('moonIcon').classList.toggle('hidden', isDark);
-      applyChartTheme();
-    });
+  $("i3m").oninput = update3d;
+  var iv = 0;
+  $("pl").onclick = function () {
+    if (iv) { clearInterval(iv); iv = 0; $("pl").textContent = "Play timeline"; return; }
+    $("pl").textContent = "Pause";
+    iv = setInterval(function () {
+      var e = $("i3m");
+      if (+e.value >= 60) { clearInterval(iv); iv = 0; $("pl").textContent = "Play timeline"; return; }
+      e.value = +e.value + 1;
+      update3d();
+    }, 350);
+  };
 
-    // --- Boot ---
-    window.addEventListener('DOMContentLoaded', () => {
-      initCharts();
-      updateUI();
-    });
-  </script>
+  (function loop() {
+    if (T3.on) { place(); rd.render(sc, cam); }
+    requestAnimationFrame(loop);
+  })();
+
+  T3.ok = 1;
+  size3();
+  update3d();
+}
+
+function size3() {
+  var W = T3.cv.clientWidth || 600,
+      H = Math.round(W / 1.6);
+  T3.rd.setSize(W, H, false);
+  T3.cam.aspect = W / H;
+  T3.cam.updateProjectionMatrix();
+}
+
+function update3d() {
+  if (!T3.ok) return;
+  var mo = +$("i3m").value,
+      rows = window.MR || [],
+      row = rows[mo - 1];
+  $("o3").textContent = mo + " · " + dt(mo);
+  T3.st.forEach(function (x, j) {
+    var s1 = S.C + j * S.dl,
+        bl = j < S.steps && mo >= s1,
+        pr = mo >= s1 + 4;
+    x.deck.visible = x.can.visible = x.lt.visible = x.lt2.visible = bl;
+    x.gh.visible = !bl;
+    x.can.material.color.set(pr ? 0x1d4ed8 : 0x93c5fd);
+    x.lt.material.color.set(0xfacc15);
+    x.lt2.material.color.set(0xfde047);
+  });
+  T3.sh.forEach(function (sh, i) {
+    var on = 2 * i < S.steps && mo >= S.C + 2 * i * S.dl - 2;
+    sh.visible = on;
+    if (sh.userData.l) sh.userData.l.material.opacity = on ? 0.7 : 0.2;
+  });
+  T3.sup.forEach(function (m) { m.material.opacity = mo >= S.C - 1 ? 0.7 : 0.25; });
+  $("i3").textContent = row
+    ? "Stages online: " + row.on + " of " + S.steps + " · canopy " + (row.on * 2500).toLocaleString() +
+      " SF · revenue " + M(row.rev) + " · facility bal " + M(row.bal) + " · cash " + M(row.cash)
+    : "";
+}
+
+function setS(k, v) {
+  S[k] = v;
+  var el = $("i_" + k);
+  if (el) {
+    el.value = v;
+    var o = $("o_" + k);
+    if (o) {
+      if (k === "eq" || k === "buf" || k === "facility") o.textContent = "$" + (v / 1000) + "k";
+      else if (k === "rate" || k === "feePct") o.textContent = v.toFixed(2) + "%";
+      else if (k === "equipFinPct") o.textContent = v + "%";
+      else if (k === "intReserveMo") o.textContent = v + " mo";
+      else o.textContent = v;
+    }
+  }
+}
+
+$("ft").onclick = function () {
+  setS("C", 4); setS("dl", 1); setS("steps", 10); render();
+};
+$("gt").onclick = function () {
+  setS("C", 5); setS("dl", 2); setS("steps", 10); render();
+};
+
+$("resetBtn").onclick = function () {
+  S = {
+    steps: 10, eq: 0, price: 1200, yc: 0.07, cyc: 5, ero: 8,
+    C: 5, dl: 2, wall: 14.25, cont: 10, buf: 250000,
+    strat: "one", own: "lto", facility: 6300000, rate: 11.50, feePct: 1.85,
+    equipFinPct: 35, intReserveMo: 6
+  };
+  F.forEach(function (f) { setS(f[0], S[f[0]]); });
+  $("i_strat").value = "one";
+  $("i_own").value = "lto";
+  render();
+};
+
+$("themeBtn").onclick = function () {
+  var root = document.documentElement;
+  if (root.getAttribute("data-theme") === "dark") {
+    root.setAttribute("data-theme", "light");
+    this.textContent = "Dark";
+  } else {
+    root.setAttribute("data-theme", "dark");
+    this.textContent = "Light";
+  }
+};
+
+site();
+render();
+</script>
 </body>
 </html>
